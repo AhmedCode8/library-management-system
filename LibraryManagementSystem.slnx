@@ -1,0 +1,15 @@
+<Solution>
+  <Folder Name="/1. Presentation Layer/">
+    <Project Path="LibraryManagementSystem.Console/LibraryManagementSystem.UI.csproj" />
+  </Folder>
+  <Folder Name="/2. Business Layer/">
+    <Project Path="LibraryManagementSystem.Business/LibraryManagementSystem.Business.csproj" />
+  </Folder>
+  <Folder Name="/3. Data Layer/">
+    <Project Path="LibraryManagementSystem.DataAccess/LibraryManagementSystem.DataAccess.csproj" />
+    <Project Path="LibraryManagementSystem.DTOs/LibraryManagementSystem.DTOs.csproj" />
+  </Folder>
+  <Folder Name="/4. Tests/">
+    <Project Path="LibraryManagementSystem.Tests/LibraryManagementSystem.Tests.csproj" />
+  </Folder>
+</Solution>
