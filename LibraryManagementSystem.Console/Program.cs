@@ -1,10 +1,9 @@
-﻿namespace LibraryManagementSystem.Console
+﻿namespace LibraryManagementSystem.UI;
+
+internal class Program
 {
-    internal class Program
+    static void Main(string[] args)
     {
-        static void Main(string[] args)
-        {
-            Console.WriteLine("Hello, World!");
-        }
+        System.Console.WriteLine("Library Management System Initialized.");
     }
 }
