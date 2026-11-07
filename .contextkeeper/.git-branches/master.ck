@@ -14,9 +14,9 @@
         {
           "Documents": [
             {
-              "FilePath": "C:\\Users\\HP\\source\\repos\\LibraryManagementSystem\\LibraryManagementSystem.Console\\Program.cs",
-              "RelativePath": "..\\..\\LibraryManagementSystem.Console\\Program.cs",
-              "FullName": "Program.cs",
+              "FilePath": "C:\\Users\\HP\\source\\repos\\LibraryManagementSystem\\LibraryManagementSystem.DTOs\\ArticleDTO.cs",
+              "RelativePath": "..\\..\\LibraryManagementSystem.DTOs\\ArticleDTO.cs",
+              "FullName": "ArticleDTO.cs",
               "DockedHeight": {
                 "UnitType": "Stretch",
                 "Value": 135
@@ -25,27 +25,10 @@
                 "UnitType": "Stretch",
                 "Value": 354
               },
-              "Line": 9,
-              "Column": 2,
+              "Line": 14,
+              "Column": 1,
               "IsPinned": false,
-              "IsActive": true,
               "IsSelected": true
-            },
-            {
-              "FilePath": "C:\\Users\\HP\\source\\repos\\LibraryManagementSystem\\.contextkeeper\\.git-branches\\master.ck",
-              "RelativePath": "master.ck",
-              "FullName": "master.ck",
-              "DockedHeight": {
-                "UnitType": "Stretch",
-                "Value": 135
-              },
-              "DockedWidth": {
-                "UnitType": "Stretch",
-                "Value": 354
-              },
-              "Line": 1,
-              "Column": 2,
-              "IsPinned": false
             }
           ],
           "DockedHeight": {
