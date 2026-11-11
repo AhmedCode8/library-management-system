@@ -4,5 +4,6 @@ namespace LibraryManagementSystem.Business.Services
 {
     public class MemberTypeService : IMemberTypeService
     {
+
     }
 }
