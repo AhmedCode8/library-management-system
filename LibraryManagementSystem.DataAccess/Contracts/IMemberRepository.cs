@@ -18,8 +18,8 @@ namespace LibraryManagementSystem.DataAccess.Contracts
 
         // ⚡ عمليات OP-02 (الفحص الكسول)
         // يجب إنشاء كلاس MemberCreditSnapshotDTO لاحقاً لتمثيل ناتج القراءة المدمجة
-        //MemberCreditSnapshotDTO? GetMemberWithCreditPolicy(int memberId);
-        //MemberCreditSnapshotDTO? GetMemberWithCreditPolicyByUniversityId(string universityId);
+        MemberCreditSnapshotDTO? GetMemberWithCreditPolicy(int memberId);
+        MemberCreditSnapshotDTO? GetMemberWithCreditPolicyByUniversityId(string universityId);
         bool MarkMemberAsExpired(int memberId);
 
         // 🛡️ عمليات الحالة والتحقق الدفاعي
