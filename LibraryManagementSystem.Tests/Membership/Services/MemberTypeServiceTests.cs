@@ -22,7 +22,7 @@ namespace LibraryManagementSystem.Tests.Services
             return new MemberTypeDTO
             {
                 TypeId = 1,
-                TypeName = "  طالب دراسات عليا  ",
+                TypeName = "  Graduate Student  ",
                 MaxBooksAllowed = 10,
                 LoanDurationDays = 30,
                 DailyFineAmount = 1.50m,
@@ -31,7 +31,7 @@ namespace LibraryManagementSystem.Tests.Services
         }
 
         // =========================================================================
-        // 🏗️ اختبارات الباني والقراءة (Constructor & GetAllPolicies)
+        // Constructor & GetAllPolicies Tests
         // =========================================================================
 
         [Fact]
@@ -50,8 +50,8 @@ namespace LibraryManagementSystem.Tests.Services
             // Arrange
             var policies = new List<MemberTypeDTO>
             {
-                new MemberTypeDTO { TypeId = 1, TypeName = "طالب" },
-                new MemberTypeDTO { TypeId = 2, TypeName = "أستاذ" }
+                new MemberTypeDTO { TypeId = 1, TypeName = "Student" },
+                new MemberTypeDTO { TypeId = 2, TypeName = "Professor" }
             };
             _memberTypeRepoMock.Setup(r => r.GetAll()).Returns(policies);
 
@@ -64,7 +64,7 @@ namespace LibraryManagementSystem.Tests.Services
         }
 
         // =========================================================================
-        // ➕ اختبارات إنشاء سياسة جديدة (CreatePolicy)
+        // CreatePolicy Tests
         // =========================================================================
 
         [Fact]
@@ -104,7 +104,7 @@ namespace LibraryManagementSystem.Tests.Services
         {
             // Arrange
             var dto = CreateValidMemberTypeDto();
-            _memberTypeRepoMock.Setup(r => r.IsNameTaken("طالب دراسات عليا", null)).Returns(true);
+            _memberTypeRepoMock.Setup(r => r.IsNameTaken("Graduate Student", null)).Returns(true);
 
             // Act
             Result<int> result = _sut.CreatePolicy(dto);
@@ -120,7 +120,7 @@ namespace LibraryManagementSystem.Tests.Services
         {
             // Arrange
             var dto = CreateValidMemberTypeDto();
-            _memberTypeRepoMock.Setup(r => r.IsNameTaken("طالب دراسات عليا", null)).Returns(false);
+            _memberTypeRepoMock.Setup(r => r.IsNameTaken("Graduate Student", null)).Returns(false);
             _memberTypeRepoMock.Setup(r => r.Insert(dto)).Returns(0);
 
             // Act
@@ -136,7 +136,7 @@ namespace LibraryManagementSystem.Tests.Services
         {
             // Arrange
             var dto = CreateValidMemberTypeDto();
-            _memberTypeRepoMock.Setup(r => r.IsNameTaken("طالب دراسات عليا", null)).Returns(false);
+            _memberTypeRepoMock.Setup(r => r.IsNameTaken("Graduate Student", null)).Returns(false);
             _memberTypeRepoMock.Setup(r => r.Insert(dto)).Returns(5);
 
             // Act
@@ -145,12 +145,12 @@ namespace LibraryManagementSystem.Tests.Services
             // Assert
             Assert.True(result.IsSuccess);
             Assert.Equal(5, result.Value);
-            Assert.Equal("طالب دراسات عليا", dto.TypeName);
+            Assert.Equal("Graduate Student", dto.TypeName);
             _memberTypeRepoMock.Verify(r => r.Insert(dto), Times.Once);
         }
 
         // =========================================================================
-        // ✏️ اختبارات تحديث سياسة موجودة (UpdatePolicy)
+        // UpdatePolicy Tests
         // =========================================================================
 
         [Fact]
@@ -220,7 +220,7 @@ namespace LibraryManagementSystem.Tests.Services
             // Arrange
             var dto = CreateValidMemberTypeDto();
             _memberTypeRepoMock.Setup(r => r.ExistsById(dto.TypeId)).Returns(true);
-            _memberTypeRepoMock.Setup(r => r.IsNameTaken("طالب دراسات عليا", dto.TypeId)).Returns(true);
+            _memberTypeRepoMock.Setup(r => r.IsNameTaken("Graduate Student", dto.TypeId)).Returns(true);
 
             // Act
             Result result = _sut.UpdatePolicy(dto);
@@ -237,7 +237,7 @@ namespace LibraryManagementSystem.Tests.Services
             // Arrange
             var dto = CreateValidMemberTypeDto();
             _memberTypeRepoMock.Setup(r => r.ExistsById(dto.TypeId)).Returns(true);
-            _memberTypeRepoMock.Setup(r => r.IsNameTaken("طالب دراسات عليا", dto.TypeId)).Returns(false);
+            _memberTypeRepoMock.Setup(r => r.IsNameTaken("Graduate Student", dto.TypeId)).Returns(false);
             _memberTypeRepoMock.Setup(r => r.Update(dto)).Returns(false);
 
             // Act
@@ -254,7 +254,7 @@ namespace LibraryManagementSystem.Tests.Services
             // Arrange
             var dto = CreateValidMemberTypeDto();
             _memberTypeRepoMock.Setup(r => r.ExistsById(dto.TypeId)).Returns(true);
-            _memberTypeRepoMock.Setup(r => r.IsNameTaken("طالب دراسات عليا", dto.TypeId)).Returns(false);
+            _memberTypeRepoMock.Setup(r => r.IsNameTaken("Graduate Student", dto.TypeId)).Returns(false);
             _memberTypeRepoMock.Setup(r => r.Update(dto)).Returns(true);
 
             // Act
@@ -266,7 +266,7 @@ namespace LibraryManagementSystem.Tests.Services
         }
 
         // =========================================================================
-        // 🗑️ اختبارات الحذف الآمن (DeletePolicy)
+        // DeletePolicy Tests
         // =========================================================================
 
         [Theory]

@@ -11,7 +11,7 @@ namespace LibraryManagementSystem.Tests.Validators
             return new MemberTypeDTO
             {
                 TypeId = 1,
-                TypeName = "طالب بكالوريوس",
+                TypeName = "Undergraduate Student",
                 MaxBooksAllowed = 5,
                 LoanDurationDays = 14,
                 DailyFineAmount = 2.50m,
@@ -20,7 +20,7 @@ namespace LibraryManagementSystem.Tests.Validators
         }
 
         // =========================================================================
-        // 🧹 اختبارات دالة التطهير (Sanitize)
+        // Sanitize Tests
         // =========================================================================
 
         [Fact]
@@ -42,14 +42,14 @@ namespace LibraryManagementSystem.Tests.Validators
             // Arrange
             var dto = new MemberTypeDTO
             {
-                TypeName = "   أستاذ جامعي   "
+                TypeName = "   University Professor   "
             };
 
             // Act
             MemberTypeValidator.Sanitize(dto);
 
             // Assert
-            Assert.Equal("أستاذ جامعي", dto.TypeName);
+            Assert.Equal("University Professor", dto.TypeName);
         }
 
         [Fact]
@@ -69,7 +69,7 @@ namespace LibraryManagementSystem.Tests.Validators
         }
 
         // =========================================================================
-        // ✅ اختبارات التحقق (Validate) - Happy Path
+        // Validate Tests - Happy Path
         // =========================================================================
 
         [Fact]
@@ -102,7 +102,7 @@ namespace LibraryManagementSystem.Tests.Validators
         }
 
         // =========================================================================
-        // ❌ اختبارات اسم الفئة (TypeName)
+        // TypeName Validation Tests
         // =========================================================================
 
         [Theory]
@@ -128,7 +128,7 @@ namespace LibraryManagementSystem.Tests.Validators
         {
             // Arrange
             var dto = CreateValidMemberTypeDto();
-            dto.TypeName = new string('ف', 256);
+            dto.TypeName = new string('A', 256);
 
             // Act
             Result result = MemberTypeValidator.Validate(dto);
@@ -139,7 +139,7 @@ namespace LibraryManagementSystem.Tests.Validators
         }
 
         // =========================================================================
-        // ❌ اختبارات الشروط الرياضية (MaxBooks, LoanDuration, DailyFine, MaxRenewals)
+        // Numeric Bounds Validation Tests (MaxBooks, LoanDuration, DailyFine, MaxRenewals)
         // =========================================================================
 
         [Theory]

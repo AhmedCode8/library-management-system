@@ -1,11 +1,11 @@
-﻿namespace LibraryManagementSystem.DTOs
+namespace LibraryManagementSystem.DTOs
 {
     /// <summary>
-    /// كلاس مركب يدمج تفاصيل العضو مع سياسة الفئة الائتمانية الخاصة به (يقابله استعلام Inner Join).
+    /// Composite DTO combining member details with the associated membership type credit policy (mapped from an inner join query).
     /// </summary>
     public class MemberCreditSnapshotDTO
     {
-        // 1. حقول بيانات العضو الأساسية
+        // 1. Core member fields
         public int MemberId { get; set; }
         public string UniversityId { get; set; } = string.Empty;
         public string FullName { get; set; } = string.Empty;
@@ -20,7 +20,7 @@
         public DateTime CreatedAt { get; set; }
         public DateTime? UpdatedAt { get; set; }
 
-        // 2. حقول سياسة الفئة الائتمانية القادمة من جدول member_types عبر الـ Join
+        // 2. Membership credit policy fields joined from member_types
         public string TypeName { get; set; } = string.Empty;
         public int MaxBooksAllowed { get; set; }
         public int LoanDurationDays { get; set; }

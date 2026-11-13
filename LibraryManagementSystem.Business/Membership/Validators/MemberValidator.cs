@@ -1,4 +1,4 @@
-﻿using LibraryManagementSystem.Business.Common;
+using LibraryManagementSystem.Business.Common;
 using LibraryManagementSystem.DTOs;
 using System.Text.RegularExpressions;
 
@@ -8,82 +8,82 @@ namespace LibraryManagementSystem.Business.Validators
     internal static class MemberValidator
     {
         /// <summary>
-        /// تطهير وتوحيد المدخلات القياسية (Data Normalization & Sanitization)
+        /// Sanitizes and normalizes standard member input fields.
         /// </summary>
         public static void Sanitize(MemberDTO dto)
         {
             if (dto == null) return;
 
-            // تحويل الرقم الجامعي لأحرف كبيرة وإزالة المسافات
+            // Normalize university ID to uppercase and trim whitespace
             dto.UniversityId = dto.UniversityId?.Trim().ToUpperInvariant() ?? string.Empty;
 
-            // تنظيف الاسم
+            // Trim full name
             dto.FullName = dto.FullName?.Trim() ?? string.Empty;
 
-            // تحويل البريد الإلكتروني لأحرف صغيرة لمنع التكرار الخفي
+            // Normalize email to lowercase to prevent case-sensitive duplicates
             dto.Email = dto.Email?.Trim().ToLowerInvariant() ?? string.Empty;
 
-            // تحويل النصوص الفارغة اختيارياً إلى null صريح كما نصت الوثيقة
+            // Convert empty or whitespace-only optional fields to explicit null
             dto.PhoneNumber = string.IsNullOrWhiteSpace(dto.PhoneNumber) ? null : dto.PhoneNumber.Trim();
             dto.Address = string.IsNullOrWhiteSpace(dto.Address) ? null : dto.Address.Trim();
         }
 
         /// <summary>
-        /// حارس السقوف النصية والتنسيق والتسلسل الزمني (In-Memory Validation)
+        /// Validates field length limits, email format, and expiry date constraints in memory.
         /// </summary>
         public static Result ValidateForRegistration(MemberDTO dto, DateTime today)
         {
-            // 1. فحص الرقم الجامعي (إجباري، الحد الأقصى 100)
+            // 1. Validate UniversityId (required, max 100 characters)
             if (string.IsNullOrWhiteSpace(dto.UniversityId) || dto.UniversityId.Length > 100)
             {
-                return Result.Failure("الرقم الجامعي إجباري ولا يمكن أن يتجاوز 100 حرف.", "ERR_INVALID_UNIV_ID");
+                return Result.Failure("University ID is required and must not exceed 100 characters.", "ERR_INVALID_UNIV_ID");
             }
 
-            // 2. فحص الاسم الكامل (إجباري، الحد الأقصى 255)
+            // 2. Validate FullName (required, max 255 characters)
             if (string.IsNullOrWhiteSpace(dto.FullName) || dto.FullName.Length > 255)
             {
-                return Result.Failure("الاسم الكامل إجباري ولا يمكن أن يتجاوز 255 حرفاً.", "ERR_INVALID_NAME");
+                return Result.Failure("Full name is required and must not exceed 255 characters.", "ERR_INVALID_NAME");
             }
 
-            // 3. فحص البريد الإلكتروني (إجباري، الحد الأقصى 255، صيغة صحيحة)
+            // 3. Validate Email (required, max 255 characters, valid format)
             if (string.IsNullOrWhiteSpace(dto.Email) || dto.Email.Length > 255 || !IsValidEmail(dto.Email))
             {
-                return Result.Failure("البريد الإلكتروني المدخل غير صالح أو يتجاوز 255 حرفاً.", "ERR_INVALID_EMAIL");
+                return Result.Failure("Email address is invalid or exceeds 255 characters.", "ERR_INVALID_EMAIL");
             }
 
-            // 4. فحص رقم الهاتف (اختياري، وإن وُجد لا يتجاوز 50)
+            // 4. Validate PhoneNumber (optional, max 50 characters)
             if (dto.PhoneNumber != null && dto.PhoneNumber.Length > 50)
             {
-                return Result.Failure("رقم الهاتف لا يمكن أن يتجاوز 50 حرفاً.", "ERR_INVALID_PHONE");
+                return Result.Failure("Phone number must not exceed 50 characters.", "ERR_INVALID_PHONE");
             }
 
-            // 5. فحص العنوان (اختياري، وإن وُجد لا يتجاوز 500)
+            // 5. Validate Address (optional, max 500 characters)
             if (dto.Address != null && dto.Address.Length > 500)
             {
-                return Result.Failure("العنوان لا يمكن أن يتجاوز 500 حرف.", "ERR_INVALID_ADDRESS");
+                return Result.Failure("Address must not exceed 500 characters.", "ERR_INVALID_ADDRESS");
             }
 
-            // 6. فحص مبدئي للفئة الائتمانية (يجب إرسال رقم موجب قبل فحص وجوده في قاعدة البيانات)
+            // 6. Pre-validate membership type ID (must be positive before database lookup)
             if (dto.TypeId <= 0)
             {
-                return Result.Failure("يجب اختيار فئة ائتمانية صالحة للعضو.", "ERR_INVALID_TYPE_ID");
+                return Result.Failure("A valid membership type must be selected.", "ERR_INVALID_TYPE_ID");
             }
 
-            // 7. قاعدة التسلسل الزمني للصلاحية: يجب أن يكون الانتهاء في المستقبل
+            // 7. Expiry date rule: must be strictly in the future relative to today
             if (dto.ExpiryDate.Date <= today.Date)
             {
-                return Result.Failure("تاريخ انتهاء الصلاحية يجب أن يكون في المستقبل (أكبر من تاريخ اليوم).", "ERR_INVALID_EXPIRY_DATE");
+                return Result.Failure("Expiry date must be in the future (after today).", "ERR_INVALID_EXPIRY_DATE");
             }
 
             return Result.Success();
         }
 
         /// <summary>
-        /// دالة مساعدة لفحص صيغة البريد الإلكتروني بسرعة في الذاكرة
+        /// Performs a fast in-memory format check on an email address.
         /// </summary>
         private static bool IsValidEmail(string email)
         {
-            // فحص سريع ومباشر لصيغة البريد الإلكتروني
+            // Quick structural email format validation
             return Regex.IsMatch(email, @"^[^@\s]+@[^@\s]+\.[^@\s]+$");
         }
     }

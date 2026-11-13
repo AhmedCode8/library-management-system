@@ -112,7 +112,7 @@ namespace LibraryManagementSystem.DataAccess.Repositories
                 updated_at = @UpdatedAt
             WHERE member_id = @MemberId;";
 
-        // 1. فصلنا الاستعلام المدمج إلى اثنين لضمان أقصى سرعة (Index Seek)
+        // Split joined queries by lookup key (MemberId vs UniversityId) to ensure Index Seek execution
         private const string GetMemberWithCreditPolicyByIdQuery = @"
             SELECT 
                 m.member_id, m.university_id, m.full_name, m.email, m.phone_number, 
@@ -135,7 +135,7 @@ namespace LibraryManagementSystem.DataAccess.Repositories
             INNER JOIN dbo.member_types t ON m.type_id = t.type_id
             WHERE m.university_id = @UniversityId;";
 
-        // 2. إضافة حماية التحديث، واستخدام GETDATE() مباشرة
+        // Guard against redundant updates and set updated_at directly via GETDATE()
         private const string MarkMemberAsExpiredQuery = @"
             UPDATE dbo.members
             SET 

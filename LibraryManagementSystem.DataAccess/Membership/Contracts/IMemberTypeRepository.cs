@@ -4,20 +4,20 @@ namespace LibraryManagementSystem.DataAccess.Extensions.Contracts
 {
     public interface IMemberTypeRepository
     {
-        // 📖 القراءة (Read)
+        // Read
         IEnumerable<MemberTypeDTO> GetAll();
         MemberTypeDTO? GetById(int typeId);
 
-        // ➕ الإنشاء (Create)
+        // Create
         int Insert(MemberTypeDTO dto);
 
-        // ✏️ التحديث (Update)
+        // Update
         bool Update(MemberTypeDTO dto);
 
-        // 🗑️ الحذف المحمي (Delete)
+        // Delete
         bool Delete(int typeId);
 
-        // 🛡️ التحقق المخصص
+        // Integrity & Validation Checks
         bool ExistsById(int typeId);
         bool IsNameTaken(string typeName, int? excludeId = null);
         bool HasLinkedMembers(int typeId);

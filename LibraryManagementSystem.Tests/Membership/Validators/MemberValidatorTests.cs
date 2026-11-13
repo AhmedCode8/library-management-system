@@ -13,17 +13,17 @@ namespace LibraryManagementSystem.Tests.Validators
             return new MemberDTO
             {
                 UniversityId = "U12345",
-                FullName = "أحمد محمد",
+                FullName = "Ahmed Mohammed",
                 Email = "ahmed@university.edu",
                 PhoneNumber = "0501234567",
-                Address = "الرياض، المملكة العربية السعودية",
+                Address = "Riyadh, Saudi Arabia",
                 TypeId = 1,
                 ExpiryDate = _today.AddDays(365)
             };
         }
 
         // =========================================================================
-        // 🧹 اختبارات دالة التطهير (Sanitize)
+        // Sanitize Tests
         // =========================================================================
 
         [Fact]
@@ -46,10 +46,10 @@ namespace LibraryManagementSystem.Tests.Validators
             var dto = new MemberDTO
             {
                 UniversityId = "  u12345ab  ",
-                FullName = "  أحمد محمد  ",
+                FullName = "  Ahmed Mohammed  ",
                 Email = "  Ahmed.Ali@University.EDU  ",
                 PhoneNumber = "  0501234567  ",
-                Address = "  الرياض  "
+                Address = "  Riyadh  "
             };
 
             // Act
@@ -57,10 +57,10 @@ namespace LibraryManagementSystem.Tests.Validators
 
             // Assert
             Assert.Equal("U12345AB", dto.UniversityId);
-            Assert.Equal("أحمد محمد", dto.FullName);
+            Assert.Equal("Ahmed Mohammed", dto.FullName);
             Assert.Equal("ahmed.ali@university.edu", dto.Email);
             Assert.Equal("0501234567", dto.PhoneNumber);
-            Assert.Equal("الرياض", dto.Address);
+            Assert.Equal("Riyadh", dto.Address);
         }
 
         [Theory]
@@ -73,7 +73,7 @@ namespace LibraryManagementSystem.Tests.Validators
             var dto = new MemberDTO
             {
                 UniversityId = "U100",
-                FullName = "أحمد",
+                FullName = "Ahmed",
                 Email = "a@b.com",
                 PhoneNumber = optionalValue,
                 Address = optionalValue
@@ -88,7 +88,7 @@ namespace LibraryManagementSystem.Tests.Validators
         }
 
         // =========================================================================
-        // ✅ اختبارات التحقق للتسجيل (ValidateForRegistration) - Happy Path
+        // ValidateForRegistration Tests - Happy Path
         // =========================================================================
 
         [Fact]
@@ -121,7 +121,7 @@ namespace LibraryManagementSystem.Tests.Validators
         }
 
         // =========================================================================
-        // ❌ اختبارات الرقم الجامعي (UniversityId)
+        // UniversityId Validation Tests
         // =========================================================================
 
         [Theory]
@@ -158,7 +158,7 @@ namespace LibraryManagementSystem.Tests.Validators
         }
 
         // =========================================================================
-        // ❌ اختبارات الاسم الكامل (FullName)
+        // FullName Validation Tests
         // =========================================================================
 
         [Theory]
@@ -184,7 +184,7 @@ namespace LibraryManagementSystem.Tests.Validators
         {
             // Arrange
             var dto = CreateValidMemberDto();
-            dto.FullName = new string('أ', 256);
+            dto.FullName = new string('A', 256);
 
             // Act
             Result result = MemberValidator.ValidateForRegistration(dto, _today);
@@ -195,7 +195,7 @@ namespace LibraryManagementSystem.Tests.Validators
         }
 
         // =========================================================================
-        // ❌ اختبارات البريد الإلكتروني (Email)
+        // Email Validation Tests
         // =========================================================================
 
         [Theory]
@@ -237,7 +237,7 @@ namespace LibraryManagementSystem.Tests.Validators
         }
 
         // =========================================================================
-        // ❌ اختبارات رقم الهاتف والعنوان (PhoneNumber & Address)
+        // PhoneNumber & Address Validation Tests
         // =========================================================================
 
         [Fact]
@@ -271,7 +271,7 @@ namespace LibraryManagementSystem.Tests.Validators
         }
 
         // =========================================================================
-        // ❌ اختبارات الفئة الائتمانية وتاريخ الصلاحية (TypeId & ExpiryDate)
+        // TypeId & ExpiryDate Validation Tests
         // =========================================================================
 
         [Theory]

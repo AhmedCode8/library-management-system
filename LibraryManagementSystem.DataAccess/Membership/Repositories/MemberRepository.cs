@@ -16,7 +16,7 @@ namespace LibraryManagementSystem.DataAccess.Repositories
             _connectionString = connectionString;
         }
 
-        // ➕ الإنشاء (OP-01)
+        // Create (OP-01)
 
         public int InsertMember(MemberDTO dto)
         {
@@ -43,7 +43,7 @@ namespace LibraryManagementSystem.DataAccess.Repositories
             return result != null && result != DBNull.Value ? Convert.ToInt32(result) : 0;
         }
 
-        // 📖 القراءة الأساسية والمتقدمة
+        // Read & Search
 
         public MemberDTO? GetById(int memberId)
         {
@@ -102,7 +102,7 @@ namespace LibraryManagementSystem.DataAccess.Repositories
                 return members;
             }
 
-            // استخراج مواقع الأعمدة مرة واحدة خارج الحلقة لتحقيق أقصى أداء
+            // Cache column ordinals once outside the read loop for optimal performance
             int memberIdOrd = reader.GetOrdinal("member_id");
             int universityIdOrd = reader.GetOrdinal("university_id");
             int fullNameOrd = reader.GetOrdinal("full_name");
@@ -139,7 +139,7 @@ namespace LibraryManagementSystem.DataAccess.Repositories
             return members;
         }
 
-        // ✏️ التحديث الإداري
+        // Administrative Updates
 
         public bool UpdateProfile(MemberDTO dto)
         {
@@ -177,7 +177,7 @@ namespace LibraryManagementSystem.DataAccess.Repositories
             return rowsAffected > 0;
         }
 
-        // ⚡ عمليات OP-02 (الفحص الكسول)
+        // OP-02 Operations (Lazy Eligibility Validation)
 
         public bool MarkMemberAsExpired(int memberId)
         {
@@ -192,7 +192,7 @@ namespace LibraryManagementSystem.DataAccess.Repositories
             return rowsAffected > 0;
         }
 
-        // 🛡️ عمليات الحالة والتحقق الدفاعي
+        // Status & Integrity Checks
 
         public bool UpdateMemberStatus(int memberId, string newStatus)
         {
@@ -230,7 +230,7 @@ namespace LibraryManagementSystem.DataAccess.Repositories
             return isTaken ? "UniversityIdOrEmail" : null;
         }
 
-        // ⚡ عمليات OP-02: جلب العضو مع سياسته الائتمانية عبر المعرف
+        // OP-02: Fetch member with credit policy by MemberId
         public MemberCreditSnapshotDTO? GetMemberWithCreditPolicy(int memberId)
         {
             using var connection = new SqlConnection(_connectionString);
@@ -249,7 +249,7 @@ namespace LibraryManagementSystem.DataAccess.Repositories
             return null;
         }
 
-        // ⚡ عمليات OP-02: جلب العضو مع سياسته الائتمانية عبر الرقم الجامعي
+        // OP-02: Fetch member with credit policy by UniversityId
         public MemberCreditSnapshotDTO? GetMemberWithCreditPolicyByUniversityId(string universityId)
         {
             ArgumentException.ThrowIfNullOrWhiteSpace(universityId, nameof(universityId));
@@ -270,7 +270,7 @@ namespace LibraryManagementSystem.DataAccess.Repositories
             return null;
         }
 
-        // 🛠️ دوال مساعدة للتحويل (Mapping Helpers)
+        // Mapping Helpers
 
         private static MemberDTO MapReaderToMemberDTO(SqlDataReader reader)
         {
@@ -319,12 +319,12 @@ namespace LibraryManagementSystem.DataAccess.Repositories
 
         }
 
-        // 🛠️ دالة الـ Mapping الخاصة بالنسخة المركبة (Snapshot)
+        // Maps a joined result row to MemberCreditSnapshotDTO
         private static MemberCreditSnapshotDTO MapReaderToMemberCreditSnapshotDTO(SqlDataReader reader)
         {
             return new MemberCreditSnapshotDTO
             {
-                // بيانات العضو
+                // Member fields
                 MemberId = reader.GetInt32(reader.GetOrdinal("member_id")),
                 UniversityId = reader.GetString(reader.GetOrdinal("university_id")),
                 FullName = reader.GetString(reader.GetOrdinal("full_name")),
@@ -339,7 +339,7 @@ namespace LibraryManagementSystem.DataAccess.Repositories
                 CreatedAt = reader.GetDateTime(reader.GetOrdinal("created_at")),
                 UpdatedAt = reader.IsDBNull(reader.GetOrdinal("updated_at")) ? null : reader.GetDateTime(reader.GetOrdinal("updated_at")),
 
-                // بيانات السياسة الائتمانية (من الجدول المدمج)
+                // Joined membership credit policy fields
                 TypeName = reader.GetString(reader.GetOrdinal("type_name")),
                 MaxBooksAllowed = reader.GetInt32(reader.GetOrdinal("max_books_allowed")),
                 LoanDurationDays = reader.GetInt32(reader.GetOrdinal("loan_duration_days")),

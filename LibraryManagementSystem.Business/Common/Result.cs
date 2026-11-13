@@ -1,6 +1,6 @@
-﻿namespace LibraryManagementSystem.Business.Common
+namespace LibraryManagementSystem.Business.Common
 {
-    // 1. الكلاس الأساسي (للعمليات التي لا تعيد قيمة مثل الحذف أو التعديل)
+    // Base result class for operations without a return value (e.g., update or delete).
     public class Result
     {
         public bool IsSuccess { get; }
@@ -15,7 +15,7 @@
             ErrorCode = errorCode;
         }
 
-        // دوال جاهزة للاستدعاء السريع (Factory Methods)
+        // Factory methods
         public static Result Success()
             => new Result(true, string.Empty, string.Empty);
 
@@ -26,22 +26,21 @@
             => new Result(false, message, "ERR_GENERAL");
     }
 
-    // 2. الكلاس المعمم (للعمليات التي تعيد قيمة مثل الإدراج أو البحث)
+    // Generic result class for operations returning a value (e.g., insert or query).
     public class Result<T> : Result
     {
         public T? Value { get; }
 
-        private Result(T? value, bool isSuccess, string errorMessage, string errorCode)
-            : base(isSuccess, errorMessage, errorCode)
+        private Result(T? value, bool isSuccess, string errorMessage, string errorCode) : base(isSuccess, errorMessage, errorCode)
         {
             Value = value;
         }
 
-        // إرجاع نجاح ومعه القيمة (مثل رقم العضو الجديد)
+        // Returns a successful result containing a value (e.g., newly created member ID).
         public static Result<T> Success(T value)
             => new Result<T>(value, true, string.Empty, string.Empty);
 
-        // إرجاع فشل مع رسالة الخطأ
+        // Returns a failure result with an error message and code.
         public static new Result<T> Failure(string message, string code = "ERR_VALIDATION")
             => new Result<T>(default, false, message, code);
 
@@ -49,3 +48,5 @@
             => new Result<T>(default, false, message, "ERR_GENERAL");
     }
 }
+
+

@@ -15,7 +15,7 @@ namespace LibraryManagementSystem.DataAccess.Repositories
             _connectionString = connectionString;
         }
 
-        // 📖 القراءة (Read)
+        // Read
 
         public IEnumerable<MemberTypeDTO> GetAll()
         {
@@ -32,7 +32,7 @@ namespace LibraryManagementSystem.DataAccess.Repositories
                 return memberTypes;
             }
 
-            // استخراج مواقع الأعمدة مرة واحدة خارج الحلقة لتحقيق أقصى أداء (Zero-lookup overhead inside loop)
+            // Cache column ordinals once outside the read loop (zero-lookup overhead inside loop)
             int typeIdOrdinal = reader.GetOrdinal("type_id");
             int typeNameOrdinal = reader.GetOrdinal("type_name");
             int maxBooksOrdinal = reader.GetOrdinal("max_books_allowed");
@@ -76,7 +76,7 @@ namespace LibraryManagementSystem.DataAccess.Repositories
             return null;
         }
 
-        // ➕ الإنشاء (Create)
+        // Create
 
         public int Insert(MemberTypeDTO dto)
         {
@@ -101,7 +101,7 @@ namespace LibraryManagementSystem.DataAccess.Repositories
             return result != null && result != DBNull.Value ? Convert.ToInt32(result) : 0;
         }
 
-        // ✏️ التحديث (Update)
+        // Update
 
         public bool Update(MemberTypeDTO dto)
         {
@@ -128,7 +128,7 @@ namespace LibraryManagementSystem.DataAccess.Repositories
             return rowsAffected > 0;
         }
 
-        // 🗑️ الحذف المحمي (Delete)
+        // Delete
 
         public bool Delete(int typeId)
         {
@@ -143,7 +143,7 @@ namespace LibraryManagementSystem.DataAccess.Repositories
             return rowsAffected > 0;
         }
 
-        // 🛡️ التحقق المخصص
+        // Integrity & Validation Checks
 
         public bool ExistsById(int typeId)
         {
@@ -187,7 +187,7 @@ namespace LibraryManagementSystem.DataAccess.Repositories
             return result != null && result != DBNull.Value && Convert.ToInt32(result) == 1;
         }
 
-        // 🛠️ دوال مساعدة للتحويل (Mapping Helpers)
+        // Mapping Helpers
 
         private static MemberTypeDTO MapReaderToMemberTypeDTO(SqlDataReader reader)
         {

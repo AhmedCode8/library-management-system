@@ -5,16 +5,16 @@ namespace LibraryManagementSystem.Business.Contracts
 {
     public interface IMemberTypeService
     {
-        // 📖 قراءة السياسات (للواجهات والقوائم المنسدلة)
+        // Retrieves all membership policies (e.g., for UI lists and dropdowns).
         IEnumerable<MemberTypeDTO> GetAllPolicies();
 
-        // ➕ إنشاء سياسة جديدة (يعيد TypeId الجديد)
+        // Creates a new membership policy and returns the generated TypeId.
         Result<int> CreatePolicy(MemberTypeDTO dto);
 
-        // ✏️ تحديث سياسة
+        // Updates an existing membership policy.
         Result UpdatePolicy(MemberTypeDTO dto);
 
-        // 🗑️ حذف سياسة (سيرفض الحذف إذا كان هناك أعضاء مرتبطون)
+        // Deletes a membership policy (rejected if any members are still linked to it).
         Result DeletePolicy(int typeId);
     }
 }

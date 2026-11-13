@@ -10,7 +10,7 @@ namespace LibraryManagementSystem.Business.Services
     {
         private readonly IMemberTypeRepository _memberTypeRepo;
 
-        // حقن التبعية (Dependency Injection): هنا نستلم "أدوات المطبخ" (DAL)
+        // Constructor dependency injection
         public MemberTypeService(IMemberTypeRepository memberTypeRepo)
         {
             ArgumentNullException.ThrowIfNull(memberTypeRepo, nameof(memberTypeRepo));
@@ -18,7 +18,7 @@ namespace LibraryManagementSystem.Business.Services
         }
 
         // =========================================================================
-        // 📖 1. قراءة السياسات (مباشرة بدون فحص لأنها قراءة فقط)
+        // 1. Read Policies (read-only retrieval without validation)
         // =========================================================================
         public IEnumerable<MemberTypeDTO> GetAllPolicies()
         {
@@ -26,46 +26,46 @@ namespace LibraryManagementSystem.Business.Services
         }
 
         // =========================================================================
-        // ➕ 2. إنشاء سياسة جديدة (CreatePolicy)
+        // 2. Create Policy (CreatePolicy)
         // =========================================================================
         public Result<int> CreatePolicy(MemberTypeDTO dto)
         {
             if (dto == null)
-                return Result<int>.Failure("البيانات المرسلة فارغة.", "ERR_NULL_DTO");
+                return Result<int>.Failure("Membership type payload cannot be null.", "ERR_NULL_DTO");
 
-            // الخطوة 1: التنسيق والتطهير (Sanitize) والفحص الشكلي (Validate)
+            // Step 1: Sanitize and validate input in memory
             MemberTypeValidator.Sanitize(dto);
             Result validationResult = MemberTypeValidator.Validate(dto);
             if (validationResult.IsFailure)
             {
-                // إذا فشل حارس الجمارك، نرجع رسالته فوراً للواجهة
+                // Return validation failure immediately without hitting the database
                 return Result<int>.Failure(validationResult.ErrorMessage, validationResult.ErrorCode);
             }
 
-            // الخطوة 2: الفحص العميق لحماية التفرد (Database Check)
+            // Step 2: Check uniqueness in the database
             if (_memberTypeRepo.IsNameTaken(dto.TypeName, null))
             {
-                return Result<int>.Failure($"الفئة الائتمانية بالاسم '{dto.TypeName}' موجودة مسبقاً.", "ERR_DUPLICATE_NAME");
+                return Result<int>.Failure($"A membership type named '{dto.TypeName}' already exists.", "ERR_DUPLICATE_NAME");
             }
 
-            // الخطوة 3: التنفيذ
+            // Step 3: Persist new policy
             int newTypeId = _memberTypeRepo.Insert(dto);
 
             if (newTypeId > 0)
                 return Result<int>.Success(newTypeId);
             else
-                return Result<int>.Failure("حدث خطأ غير متوقع أثناء حفظ الفئة في قاعدة البيانات.", "ERR_DB_INSERT");
+                return Result<int>.Failure("An unexpected error occurred while saving the membership type to the database.", "ERR_DB_INSERT");
         }
 
         // =========================================================================
-        // ✏️ 3. تحديث سياسة موجودة (UpdatePolicy)
+        // 3. Update Policy (UpdatePolicy)
         // =========================================================================
         public Result UpdatePolicy(MemberTypeDTO dto)
         {
             if (dto == null || dto.TypeId <= 0)
-                return Result.Failure("بيانات الفئة غير صالحة أو المعرف مفقود.", "ERR_INVALID_DTO");
+                return Result.Failure("Membership type data is invalid or TypeId is missing.", "ERR_INVALID_DTO");
 
-            // الخطوة 1: التنسيق والفحص الشكلي
+            // Step 1: Sanitize and validate input
             MemberTypeValidator.Sanitize(dto);
             Result validationResult = MemberTypeValidator.Validate(dto);
             if (validationResult.IsFailure)
@@ -73,53 +73,53 @@ namespace LibraryManagementSystem.Business.Services
                 return Result.Failure(validationResult.ErrorMessage, validationResult.ErrorCode);
             }
 
-            // الخطوة 2: فحص الوجود (هل الفئة موجودة أصلاً؟)
+            // Step 2: Verify the target policy exists
             if (!_memberTypeRepo.ExistsById(dto.TypeId))
             {
-                return Result.Failure("الفئة الائتمانية المراد تعديلها غير موجودة في النظام.", "ERR_TYPE_NOT_FOUND");
+                return Result.Failure("The requested membership type was not found.", "ERR_TYPE_NOT_FOUND");
             }
 
-            // الخطوة 3: حماية التفرد المتقدم (استثناء الفئة الحالية من الفحص)
+            // Step 3: Check name uniqueness excluding the current policy
             if (_memberTypeRepo.IsNameTaken(dto.TypeName, dto.TypeId))
             {
-                return Result.Failure($"لا يمكن استخدام الاسم '{dto.TypeName}' لأنه مستخدم في فئة أخرى.", "ERR_DUPLICATE_NAME");
+                return Result.Failure($"The name '{dto.TypeName}' is already assigned to another membership type.", "ERR_DUPLICATE_NAME");
             }
 
-            // الخطوة 4: التنفيذ
+            // Step 4: Persist updates
             bool isUpdated = _memberTypeRepo.Update(dto);
 
             return isUpdated
                 ? Result.Success()
-                : Result.Failure("لم يتم تحديث أي بيانات. قد تكون الفئة قد حُذفت بواسطة مستخدم آخر.", "ERR_DB_UPDATE");
+                : Result.Failure("No records were updated; the membership type may have been deleted concurrently.", "ERR_DB_UPDATE");
         }
 
         // =========================================================================
-        // 🗑️ 4. الحذف الآمن (DeletePolicy) - قانون حساس ⚠️
+        // 4. Safe Delete (DeletePolicy)
         // =========================================================================
         public Result DeletePolicy(int typeId)
         {
             if (typeId <= 0)
-                return Result.Failure("معرف الفئة غير صالح.", "ERR_INVALID_ID");
+                return Result.Failure("Invalid membership type ID.", "ERR_INVALID_ID");
 
-            // الخطوة 1: فحص الوجود
+            // Step 1: Verify the target policy exists
             if (!_memberTypeRepo.ExistsById(typeId))
             {
-                return Result.Failure("الفئة الائتمانية غير موجودة أساساً.", "ERR_TYPE_NOT_FOUND");
+                return Result.Failure("Membership type does not exist.", "ERR_TYPE_NOT_FOUND");
             }
 
-            // الخطوة 2: حماية التكامل المرجعي (Referential Integrity Guard)
+            // Step 2: Referential integrity guard
             if (_memberTypeRepo.HasLinkedMembers(typeId))
             {
-                // الرفض القطعي إذا كان هناك أعضاء مرتبطون
-                return Result.Failure("لا يمكن حذف هذه الفئة لوجود أعضاء (نشطين أو موقوفين) مرتبطين بها. يرجى تغيير فئاتهم أولاً.", "ERR_HAS_LINKED_MEMBERS");
+                // Reject deletion if any members are linked to this policy
+                return Result.Failure("Cannot delete this membership type because active or suspended members are still linked to it. Reassign those members first.", "ERR_HAS_LINKED_MEMBERS");
             }
 
-            // الخطوة 3: التنفيذ الآمن
+            // Step 3: Execute deletion
             bool isDeleted = _memberTypeRepo.Delete(typeId);
 
             return isDeleted
                 ? Result.Success()
-                : Result.Failure("فشل حذف الفئة الائتمانية من قاعدة البيانات.", "ERR_DB_DELETE");
+                : Result.Failure("Failed to delete the membership type from the database.", "ERR_DB_DELETE");
         }
     }
 }

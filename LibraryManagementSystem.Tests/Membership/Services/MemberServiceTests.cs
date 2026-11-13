@@ -25,17 +25,17 @@ namespace LibraryManagementSystem.Tests.Services
             {
                 MemberId = 1,
                 UniversityId = " u2026001 ",
-                FullName = " سارة عبدالله ",
+                FullName = " Sara Abdullah ",
                 Email = " Sara@University.edu ",
                 PhoneNumber = "0551234567",
-                Address = "جدة",
+                Address = "Jeddah",
                 TypeId = 2,
                 ExpiryDate = DateTime.Now.Date.AddDays(180)
             };
         }
 
         // =========================================================================
-        // 🏗️ اختبارات الباني (Constructor)
+        // Constructor Tests
         // =========================================================================
 
         [Fact]
@@ -59,7 +59,7 @@ namespace LibraryManagementSystem.Tests.Services
         }
 
         // =========================================================================
-        // ➕ OP-01: اختبارات تسجيل عضو جديد (RegisterNewMember)
+        // OP-01: RegisterNewMember Tests
         // =========================================================================
 
         [Fact]
@@ -168,7 +168,7 @@ namespace LibraryManagementSystem.Tests.Services
         {
             // Arrange
             var dto = CreateValidMemberDto();
-            dto.Status = MembershipStatus.Suspended; // محاولة تلاعب من الواجهة
+            dto.Status = MembershipStatus.Suspended; // Simulate client-side status tampering
             dto.UpdatedAt = DateTime.Now;
 
             _memberTypeRepoMock.Setup(r => r.ExistsById(dto.TypeId)).Returns(true);
@@ -191,7 +191,7 @@ namespace LibraryManagementSystem.Tests.Services
         }
 
         // =========================================================================
-        // ⚡ OP-02: اختبارات الفحص الكسول للأهلية (ValidateAndRefreshEligibility)
+        // OP-02: ValidateAndRefreshEligibility Tests
         // =========================================================================
 
         [Theory]
@@ -233,7 +233,7 @@ namespace LibraryManagementSystem.Tests.Services
             {
                 MemberId = memberId,
                 Status = MembershipStatus.Suspended,
-                ExpiryDate = DateTime.Now.Date.AddDays(-10) // منتهي زمنياً لكنه موقوف إدارياً
+                ExpiryDate = DateTime.Now.Date.AddDays(-10) // Expired by date, but administrative suspension takes precedence
             };
             _memberRepoMock.Setup(r => r.GetMemberWithCreditPolicy(memberId)).Returns(snapshot);
 
@@ -299,9 +299,9 @@ namespace LibraryManagementSystem.Tests.Services
             var snapshot = new MemberCreditSnapshotDTO
             {
                 MemberId = memberId,
-                FullName = "خالد العتيبي",
+                FullName = "Khalid Al-Otaibi",
                 Status = MembershipStatus.Active,
-                ExpiryDate = DateTime.Now.Date, // صالح حتى نهاية اليوم
+                ExpiryDate = DateTime.Now.Date, // Valid through end of today
                 MaxBooksAllowed = 5
             };
             _memberRepoMock.Setup(r => r.GetMemberWithCreditPolicy(memberId)).Returns(snapshot);
@@ -318,7 +318,7 @@ namespace LibraryManagementSystem.Tests.Services
         }
 
         // =========================================================================
-        // ✏️ اختبارات تحديث الملف الشخصي (UpdateMemberProfile)
+        // UpdateMemberProfile Tests
         // =========================================================================
 
         [Fact]
@@ -436,7 +436,7 @@ namespace LibraryManagementSystem.Tests.Services
         }
 
         // =========================================================================
-        // 🔄 اختبارات تجديد بطاقة العضوية (RenewMemberCard)
+        // RenewMemberCard Tests
         // =========================================================================
 
         [Theory]
@@ -517,7 +517,7 @@ namespace LibraryManagementSystem.Tests.Services
         }
 
         // =========================================================================
-        // ✏️ اختبارات تغيير حالة العضو يدوياً (ChangeMemberStatus)
+        // ChangeMemberStatus Tests
         // =========================================================================
 
         [Theory]
@@ -551,7 +551,7 @@ namespace LibraryManagementSystem.Tests.Services
         }
 
         // =========================================================================
-        // 🔍 اختبارات البحث (SearchMembersCatalog)
+        // SearchMembersCatalog Tests
         // =========================================================================
 
         [Fact]
@@ -559,14 +559,14 @@ namespace LibraryManagementSystem.Tests.Services
         {
             // Arrange
             var expectedList = new List<MemberDTO> { CreateValidMemberDto() };
-            _memberRepoMock.Setup(r => r.SearchMembers("أحمد", "Active", 1)).Returns(expectedList);
+            _memberRepoMock.Setup(r => r.SearchMembers("Ahmed", "Active", 1)).Returns(expectedList);
 
             // Act
-            IEnumerable<MemberDTO> result = _sut.SearchMembersCatalog("  أحمد  ", "  Active  ", 1);
+            IEnumerable<MemberDTO> result = _sut.SearchMembersCatalog("  Ahmed  ", "  Active  ", 1);
 
             // Assert
             Assert.Single(result);
-            _memberRepoMock.Verify(r => r.SearchMembers("أحمد", "Active", 1), Times.Once);
+            _memberRepoMock.Verify(r => r.SearchMembers("Ahmed", "Active", 1), Times.Once);
         }
     }
 }
