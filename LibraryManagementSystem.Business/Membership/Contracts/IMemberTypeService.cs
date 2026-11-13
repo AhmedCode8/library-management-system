@@ -1,4 +1,4 @@
-using LibraryManagementSystem.BusinessLogic.Common;
+using LibraryManagementSystem.Business.Common;
 using LibraryManagementSystem.DTOs;
 
 namespace LibraryManagementSystem.Business.Contracts

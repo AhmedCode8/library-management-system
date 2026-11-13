@@ -1,4 +1,4 @@
-﻿namespace LibraryManagementSystem.BusinessLogic.Common
+﻿namespace LibraryManagementSystem.Business.Common
 {
     // 1. الكلاس الأساسي (للعمليات التي لا تعيد قيمة مثل الحذف أو التعديل)
     public class Result

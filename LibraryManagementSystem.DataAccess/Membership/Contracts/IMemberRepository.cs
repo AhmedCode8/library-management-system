@@ -1,6 +1,6 @@
 using LibraryManagementSystem.DTOs;
 
-namespace LibraryManagementSystem.DataAccess.Contracts
+namespace LibraryManagementSystem.DataAccess.Extensions.Contracts
 {
     public interface IMemberRepository
     {

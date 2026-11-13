@@ -1,4 +1,4 @@
-using LibraryManagementSystem.DataAccess.Contracts;
+using LibraryManagementSystem.DataAccess.Extensions.Contracts;
 using LibraryManagementSystem.DTOs;
 using Microsoft.Data.SqlClient;
 using System.Data;
