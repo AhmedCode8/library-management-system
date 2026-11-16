@@ -1,9 +1,24 @@
-﻿namespace LibraryManagementSystem.UI;
+using LibraryManagementSystem.UI.Menus;
+using LibraryManagementSystem.UI.Startup;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
 
-internal class Program
+namespace LibraryManagementSystem.UI
 {
-    static void Main(string[] args)
+    internal static class Program
     {
-        System.Console.WriteLine("Library Management System Initialized.");
+        private static void Main(string[] args)
+        {
+            IConfiguration configuration = DependencyInjection.BuildConfiguration();
+
+            var services = new ServiceCollection();
+            services.AddLibraryServices(configuration);
+
+            using ServiceProvider serviceProvider = services.BuildServiceProvider();
+            using IServiceScope scope = serviceProvider.CreateScope();
+
+            var mainMenu = scope.ServiceProvider.GetRequiredService<MainMenu>();
+            mainMenu.Run();
+        }
     }
 }

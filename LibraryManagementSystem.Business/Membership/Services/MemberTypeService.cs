@@ -31,7 +31,9 @@ namespace LibraryManagementSystem.Business.Services
         public Result<int> CreatePolicy(MemberTypeDTO dto)
         {
             if (dto == null)
+            {
                 return Result<int>.Failure("Membership type payload cannot be null.", "ERR_NULL_DTO");
+            }
 
             // Step 1: Sanitize and validate input in memory
             MemberTypeValidator.Sanitize(dto);
@@ -88,9 +90,7 @@ namespace LibraryManagementSystem.Business.Services
             // Step 4: Persist updates
             bool isUpdated = _memberTypeRepo.Update(dto);
 
-            return isUpdated
-                ? Result.Success()
-                : Result.Failure("No records were updated; the membership type may have been deleted concurrently.", "ERR_DB_UPDATE");
+            return isUpdated ? Result.Success() : Result.Failure("No records were updated; the membership type may have been deleted concurrently.", "ERR_DB_UPDATE");
         }
 
         // =========================================================================
@@ -117,9 +117,7 @@ namespace LibraryManagementSystem.Business.Services
             // Step 3: Execute deletion
             bool isDeleted = _memberTypeRepo.Delete(typeId);
 
-            return isDeleted
-                ? Result.Success()
-                : Result.Failure("Failed to delete the membership type from the database.", "ERR_DB_DELETE");
+            return isDeleted ? Result.Success() : Result.Failure("Failed to delete the membership type from the database.", "ERR_DB_DELETE");
         }
     }
 }
