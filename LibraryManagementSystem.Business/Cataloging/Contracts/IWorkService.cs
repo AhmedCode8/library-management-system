@@ -11,15 +11,21 @@ namespace LibraryManagementSystem.Business.Contracts
         // OP-03: Updates work metadata and/or parent link while preserving ContentType and guarding against circular references.
         Result UpdateWork(WorkDTO dto);
 
-        // Lifecycle control (Strict No-DELETE Policy): deactivates (archives) or reactivates a work.
-        Result ChangeWorkStatus(int workId, bool isActive);
+        // Hierarchy management: detaches a child work from its parent so it becomes a root work.
+        Result DetachFromParent(int workId);
 
         // Read & Tree Traversal
         Result<WorkDTO> GetWorkById(int workId);
         Result<IEnumerable<WorkDTO>> GetChildWorks(int parentWorkId, bool activeOnly = true);
-        IEnumerable<WorkDTO> SearchWorksCatalog(string? searchTerm = null, WorkContentType? contentType = null, bool? isActive = null);
+        Result<IEnumerable<(int WorkId, string Title, int DepthLevel)>> GetWorkAncestorsBreadcrumb(int workId);
+        Result<IEnumerable<(int WorkId, string Title, int? ParentWorkId, int Level)>> GetFullSubtreeDescendants(int rootWorkId);
 
-        // Exclusive Routing Guard: validates that the work exists, is active, and matches the expected content type.
+        // Catalog Search & Lookups
+        IEnumerable<WorkDTO> SearchWorksCatalog(string? searchTerm = null, WorkContentType? contentType = null, bool? isActive = null);
+        IEnumerable<(int WorkId, string Title, WorkContentType ContentType)> GetEligibleParentsLookup(int? excludeWorkId = null, string? searchTerm = null);
+
+        // Defensive & Exclusive Routing Guards
+        Result<bool> HasActiveChildWorks(int workId);
         Result ValidateWorkRouting(int workId, WorkContentType expectedContentType);
     }
 }
