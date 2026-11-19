@@ -1,4 +1,4 @@
-using LibraryManagementSystem.DTOs;
+using LibraryManagementSystem.DTOs.Cataloging;
 
 namespace LibraryManagementSystem.DataAccess.Contracts
 {

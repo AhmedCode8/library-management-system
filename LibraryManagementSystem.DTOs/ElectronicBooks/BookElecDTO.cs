@@ -1,4 +1,4 @@
-namespace LibraryManagementSystem.DTOs
+namespace LibraryManagementSystem.DTOs.ElectronicBooks
 {
     /// <summary> Represents electronic book edition data of a work. </summary>
     public class BookElecDTO
