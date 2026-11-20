@@ -1,0 +1,163 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:controls="clr-namespace:LibraryManagementSystem.MauiUI.Views.Controls"
+    xmlns:dtos="clr-namespace:LibraryManagementSystem.DTOs;assembly=LibraryManagementSystem.DTOs"
+    x:Class="LibraryManagementSystem.MauiUI.Views.Membership.MemberTypesPage"
+    Title="سياسات العضوية">
+
+    <Grid RowDefinitions="Auto,Auto,*" Padding="24" RowSpacing="16">
+
+        <!-- Page Header -->
+        <Grid Grid.Row="0" ColumnDefinitions="*,Auto" ColumnSpacing="12">
+            <VerticalStackLayout Grid.Column="0" Spacing="2">
+                <Label Text="إدارة سياسات العضوية (Member Types)" Style="{StaticResource PageTitle}" />
+                <Label Text="عرض، إضافة، تعديل، وحذف سياسات الاستعارة عبر IMemberTypeService." Style="{StaticResource PageSubtitle}" />
+            </VerticalStackLayout>
+
+            <Button
+                Grid.Column="1"
+                Text="تحديث القائمة"
+                Style="{StaticResource SecondaryButton}"
+                Clicked="OnRefreshClicked"
+                VerticalOptions="Center" />
+        </Grid>
+
+        <!-- Result Feedback Banner -->
+        <controls:ResultBanner x:Name="StatusBanner" Grid.Row="1" />
+
+        <!-- Split Workspace: Form (Left) + List (Right) -->
+        <Grid Grid.Row="2" ColumnDefinitions="420,*" ColumnSpacing="20">
+
+            <!-- Form Card -->
+            <ScrollView Grid.Column="0">
+                <Border Style="{StaticResource CardBorder}" VerticalOptions="Start">
+                    <VerticalStackLayout Spacing="10">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <Label x:Name="FormTitleLabel" Text="إضافة سياسة جديدة" Style="{StaticResource SectionTitle}" VerticalOptions="Center" />
+                            <Border
+                                x:Name="EditingBadge"
+                                Grid.Column="1"
+                                IsVisible="False"
+                                BackgroundColor="{StaticResource PrimarySoft}"
+                                Stroke="{StaticResource PrimarySoftBorder}"
+                                Padding="8,4"
+                                StrokeShape="RoundRectangle 6">
+                                <Label x:Name="EditingIdLabel" FontSize="12" TextColor="{StaticResource PrimaryDark}" FontFamily="OpenSansSemibold" />
+                            </Border>
+                        </Grid>
+
+                        <Label Text="اسم السياسة (TypeName) *" Style="{StaticResource FieldLabel}" />
+                        <Border Style="{StaticResource InputWrapper}">
+                            <Entry x:Name="TypeNameEntry" Placeholder="مثال: طالب جامعي / باحث / عضو هيئة تدريس" />
+                        </Border>
+
+                        <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                            <VerticalStackLayout Grid.Column="0">
+                                <Label Text="الحد الأقصى للكتب *" Style="{StaticResource FieldLabel}" />
+                                <Border Style="{StaticResource InputWrapper}">
+                                    <Entry x:Name="MaxBooksEntry" Keyboard="Numeric" Placeholder="5" />
+                                </Border>
+                            </VerticalStackLayout>
+
+                            <VerticalStackLayout Grid.Column="1">
+                                <Label Text="مدة الإعارة (بالأيام) *" Style="{StaticResource FieldLabel}" />
+                                <Border Style="{StaticResource InputWrapper}">
+                                    <Entry x:Name="LoanDurationEntry" Keyboard="Numeric" Placeholder="14" />
+                                </Border>
+                            </VerticalStackLayout>
+                        </Grid>
+
+                        <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                            <VerticalStackLayout Grid.Column="0">
+                                <Label Text="الغرامة اليومية *" Style="{StaticResource FieldLabel}" />
+                                <Border Style="{StaticResource InputWrapper}">
+                                    <Entry x:Name="DailyFineEntry" Keyboard="Numeric" Placeholder="1.50" />
+                                </Border>
+                            </VerticalStackLayout>
+
+                            <VerticalStackLayout Grid.Column="1">
+                                <Label Text="أقصى عدد تجديدات *" Style="{StaticResource FieldLabel}" />
+                                <Border Style="{StaticResource InputWrapper}">
+                                    <Entry x:Name="MaxRenewalsEntry" Keyboard="Numeric" Placeholder="2" Text="2" />
+                                </Border>
+                            </VerticalStackLayout>
+                        </Grid>
+
+                        <HorizontalStackLayout Spacing="10" Margin="0,12,0,0">
+                            <Button
+                                x:Name="SaveButton"
+                                Text="إنشاء السياسة"
+                                Style="{StaticResource PrimaryButton}"
+                                Clicked="OnSaveClicked" />
+                            <Button
+                                Text="تفريغ / جديد"
+                                Style="{StaticResource SecondaryButton}"
+                                Clicked="OnResetFormClicked" />
+                        </HorizontalStackLayout>
+                    </VerticalStackLayout>
+                </Border>
+            </ScrollView>
+
+            <!-- Policies List Card -->
+            <Border Grid.Column="1" Style="{StaticResource CardBorder}">
+                <Grid RowDefinitions="Auto,*" RowSpacing="12">
+                    <Grid Grid.Row="0" ColumnDefinitions="*,Auto">
+                        <Label Text="السياسات المسجلة حالياً" Style="{StaticResource SectionTitle}" />
+                        <Label x:Name="CountLabel" Grid.Column="1" Style="{StaticResource MutedText}" VerticalOptions="Center" />
+                    </Grid>
+
+                    <CollectionView x:Name="PoliciesCollectionView" Grid.Row="1" SelectionMode="None">
+                        <CollectionView.EmptyView>
+                            <VerticalStackLayout Padding="24" HorizontalOptions="Center" VerticalOptions="Center" Spacing="6">
+                                <Label Text="لا توجد سياسات عضوية مسجلة بعد." Style="{StaticResource MutedText}" HorizontalOptions="Center" />
+                            </VerticalStackLayout>
+                        </CollectionView.EmptyView>
+                        <CollectionView.ItemTemplate>
+                            <DataTemplate x:DataType="dtos:MemberTypeDTO">
+                                <Border Style="{StaticResource ItemCardBorder}" Margin="0,0,0,10">
+                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                                        <VerticalStackLayout Grid.Column="0" Spacing="4">
+                                            <HorizontalStackLayout Spacing="8">
+                                                <Label
+                                                    Text="{Binding TypeId, StringFormat='#{0}'}"
+                                                    FontFamily="OpenSansSemibold"
+                                                    TextColor="{StaticResource Primary}" />
+                                                <Label
+                                                    Text="{Binding TypeName}"
+                                                    FontFamily="OpenSansSemibold"
+                                                    FontSize="15" />
+                                            </HorizontalStackLayout>
+
+                                            <HorizontalStackLayout Spacing="16">
+                                                <Label Text="{Binding MaxBooksAllowed, StringFormat='الكتب: {0}'}" Style="{StaticResource MutedText}" />
+                                                <Label Text="{Binding LoanDurationDays, StringFormat='المدة: {0} يوم'}" Style="{StaticResource MutedText}" />
+                                                <Label Text="{Binding DailyFineAmount, StringFormat='الغرامة: {0:F2}'}" Style="{StaticResource MutedText}" />
+                                                <Label Text="{Binding MaxRenewals, StringFormat='التجديدات: {0}'}" Style="{StaticResource MutedText}" />
+                                            </HorizontalStackLayout>
+                                        </VerticalStackLayout>
+
+                                        <HorizontalStackLayout Grid.Column="1" Spacing="8" VerticalOptions="Center">
+                                            <Button
+                                                Text="تعديل"
+                                                Style="{StaticResource CompactButton}"
+                                                CommandParameter="{Binding .}"
+                                                Clicked="OnEditItemClicked" />
+                                            <Button
+                                                Text="حذف"
+                                                Style="{StaticResource CompactDangerButton}"
+                                                CommandParameter="{Binding .}"
+                                                Clicked="OnDeleteItemClicked" />
+                                        </HorizontalStackLayout>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </CollectionView.ItemTemplate>
+                    </CollectionView>
+                </Grid>
+            </Border>
+
+        </Grid>
+    </Grid>
+</ContentPage>
