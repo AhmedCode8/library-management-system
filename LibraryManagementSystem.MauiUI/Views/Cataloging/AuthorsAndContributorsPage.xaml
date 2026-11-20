@@ -1,0 +1,237 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:controls="clr-namespace:LibraryManagementSystem.MauiUI.Views.Controls"
+    xmlns:dtos="clr-namespace:LibraryManagementSystem.DTOs;assembly=LibraryManagementSystem.DTOs"
+    xmlns:catDtos="clr-namespace:LibraryManagementSystem.DTOs.Cataloging;assembly=LibraryManagementSystem.DTOs"
+    x:Class="LibraryManagementSystem.MauiUI.Views.Cataloging.AuthorsAndContributorsPage"
+    Title="المؤلفون والمساهمون (OP-04)">
+
+    <Grid RowDefinitions="Auto,Auto,Auto,*" Padding="24" RowSpacing="14">
+
+        <!-- Header -->
+        <Grid Grid.Row="0" ColumnDefinitions="*,Auto" ColumnSpacing="12">
+            <VerticalStackLayout Grid.Column="0" Spacing="2">
+                <Label Text="[OP-04] إدارة المؤلفين وربط المساهمين بالأعمال" Style="{StaticResource PageTitle}" />
+                <Label Text="تسجيل وتعديل المؤلفين (IAuthorService) وإسناد المساهمين للأعمال بأدوار محددة (IWorkAuthorService)." Style="{StaticResource PageSubtitle}" />
+            </VerticalStackLayout>
+
+            <Button Grid.Column="1" Text="تحديث البيانات" Style="{StaticResource SecondaryButton}" Clicked="OnRefreshAllClicked" VerticalOptions="Center" />
+        </Grid>
+
+        <!-- Section Switcher (Simple Tab Bar) -->
+        <HorizontalStackLayout Grid.Row="1" Spacing="10">
+            <Button
+                x:Name="TabContributorsButton"
+                Text="1. ربط المساهمين بالأعمال [OP-04]"
+                Style="{StaticResource PrimaryButton}"
+                Clicked="OnShowContributorsTabClicked" />
+            <Button
+                x:Name="TabAuthorsButton"
+                Text="2. إدارة سجل المؤلفين"
+                Style="{StaticResource SecondaryButton}"
+                Clicked="OnShowAuthorsTabClicked" />
+        </HorizontalStackLayout>
+
+        <!-- Result Banner -->
+        <controls:ResultBanner x:Name="StatusBanner" Grid.Row="2" />
+
+        <!-- TAB 1: OP-04 Work-Author Contributor Assignment -->
+        <Grid x:Name="ContributorsSection" Grid.Row="3" ColumnDefinitions="440,*" ColumnSpacing="20" IsVisible="True">
+
+            <!-- Left: Assign Contributor Form -->
+            <ScrollView Grid.Column="0">
+                <Border Style="{StaticResource CardBorder}" VerticalOptions="Start">
+                    <VerticalStackLayout Spacing="10">
+                        <Label Text="[OP-04] إسناد مؤلف لعمل فكري" Style="{StaticResource SectionTitle}" />
+
+                        <Label Text="اختر العمل الفكري (WorkId) *" Style="{StaticResource FieldLabel}" />
+                        <Border Style="{StaticResource InputWrapper}">
+                            <Picker x:Name="AssignWorkPicker" Title="اختر عملاً" SelectedIndexChanged="OnAssignWorkChanged" />
+                        </Border>
+
+                        <Label Text="اختر المؤلف (AuthorId) *" Style="{StaticResource FieldLabel}" />
+                        <Border Style="{StaticResource InputWrapper}">
+                            <Picker x:Name="AssignAuthorPicker" Title="اختر مؤلفاً" />
+                        </Border>
+
+                        <Label Text="دور المساهم (Role) *" Style="{StaticResource FieldLabel}" />
+                        <Border Style="{StaticResource InputWrapper}">
+                            <Entry x:Name="RoleEntry" Placeholder="مثال: Author / Co-Author / Translator / Editor" Text="Author" />
+                        </Border>
+
+                        <Label Text="أدوار سريعة (أو مسجلة سابقاً):" Style="{StaticResource MutedText}" />
+                        <Border Style="{StaticResource InputWrapper}">
+                            <Picker x:Name="QuickRolePicker" Title="اختر دوراً سريعاً" SelectedIndexChanged="OnQuickRolePicked" />
+                        </Border>
+
+                        <Button
+                            x:Name="AssignButton"
+                            Text="إسناد المساهم للعمل (OP-04)"
+                            Style="{StaticResource PrimaryButton}"
+                            Margin="0,10,0,0"
+                            Clicked="OnAssignContributorClicked" />
+                    </VerticalStackLayout>
+                </Border>
+            </ScrollView>
+
+            <!-- Right: Contributors of Selected Work -->
+            <Border Grid.Column="1" Style="{StaticResource CardBorder}">
+                <Grid RowDefinitions="Auto,*" RowSpacing="12">
+                    <Grid Grid.Row="0" ColumnDefinitions="*,Auto">
+                        <Label x:Name="WorkContributorsTitleLabel" Text="مساهمو العمل المحدد" Style="{StaticResource SectionTitle}" />
+                        <Label x:Name="WorkContributorsCountLabel" Grid.Column="1" Style="{StaticResource MutedText}" VerticalOptions="Center" />
+                    </Grid>
+
+                    <CollectionView x:Name="WorkContributorsCollectionView" Grid.Row="1" SelectionMode="None">
+                        <CollectionView.EmptyView>
+                            <VerticalStackLayout Padding="24" HorizontalOptions="Center" VerticalOptions="Center">
+                                <Label Text="لا يوجد مساهمون مسندون لهذا العمل بعد." Style="{StaticResource MutedText}" />
+                            </VerticalStackLayout>
+                        </CollectionView.EmptyView>
+                        <CollectionView.ItemTemplate>
+                            <DataTemplate x:DataType="dtos:WorkContributorSnapshotDTO">
+                                <Border Style="{StaticResource ItemCardBorder}" Margin="0,0,0,8">
+                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                                        <VerticalStackLayout Grid.Column="0" Spacing="4">
+                                            <HorizontalStackLayout Spacing="8">
+                                                <Label Text="{Binding AuthorId, StringFormat='#{0}'}" FontFamily="OpenSansSemibold" TextColor="{StaticResource Primary}" />
+                                                <Label Text="{Binding AuthorFullName}" FontFamily="OpenSansSemibold" FontSize="15" />
+                                                <Border BackgroundColor="{StaticResource PrimarySoft}" Stroke="{StaticResource PrimarySoftBorder}" Padding="8,2" StrokeShape="RoundRectangle 6">
+                                                    <Label Text="{Binding Role}" FontSize="11" FontFamily="OpenSansSemibold" TextColor="{StaticResource PrimaryDark}" />
+                                                </Border>
+                                            </HorizontalStackLayout>
+
+                                            <HorizontalStackLayout Spacing="12">
+                                                <Label Text="{Binding Nationality, StringFormat='الجنسية: {0}', TargetNullValue='الجنسية: —'}" Style="{StaticResource MutedText}" />
+                                                <Label Text="{Binding IsAuthorActive, StringFormat='المؤلف نشط: {0}'}" Style="{StaticResource MutedText}" />
+                                            </HorizontalStackLayout>
+                                        </VerticalStackLayout>
+
+                                        <HorizontalStackLayout Grid.Column="1" Spacing="6" VerticalOptions="Center">
+                                            <Button Text="تغيير الدور" Style="{StaticResource CompactButton}" CommandParameter="{Binding .}" Clicked="OnUpdateContributorRoleClicked" />
+                                            <Button Text="إزالة" Style="{StaticResource CompactDangerButton}" CommandParameter="{Binding .}" Clicked="OnRemoveContributorClicked" />
+                                        </HorizontalStackLayout>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </CollectionView.ItemTemplate>
+                    </CollectionView>
+                </Grid>
+            </Border>
+
+        </Grid>
+
+        <!-- TAB 2: Authors Catalog & Registration -->
+        <Grid x:Name="AuthorsSection" Grid.Row="3" ColumnDefinitions="420,*" ColumnSpacing="20" IsVisible="False">
+
+            <!-- Left: Create / Edit Author -->
+            <ScrollView Grid.Column="0">
+                <Border Style="{StaticResource CardBorder}" VerticalOptions="Start">
+                    <VerticalStackLayout Spacing="10">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <Label x:Name="AuthorFormTitleLabel" Text="تسجيل مؤلف جديد" Style="{StaticResource SectionTitle}" VerticalOptions="Center" />
+                            <Border
+                                x:Name="AuthorEditBadge"
+                                Grid.Column="1"
+                                IsVisible="False"
+                                BackgroundColor="{StaticResource PrimarySoft}"
+                                Stroke="{StaticResource PrimarySoftBorder}"
+                                Padding="8,4"
+                                StrokeShape="RoundRectangle 6">
+                                <Label x:Name="AuthorEditIdLabel" FontSize="12" TextColor="{StaticResource PrimaryDark}" FontFamily="OpenSansSemibold" />
+                            </Border>
+                        </Grid>
+
+                        <Label Text="الاسم الكامل للمؤلف (FullName) *" Style="{StaticResource FieldLabel}" />
+                        <Border Style="{StaticResource InputWrapper}">
+                            <Entry x:Name="AuthorNameEntry" Placeholder="مثال: د. طارق السويدان / Robert C. Martin" />
+                        </Border>
+
+                        <Label Text="الجنسية (اختياري)" Style="{StaticResource FieldLabel}" />
+                        <Border Style="{StaticResource InputWrapper}">
+                            <Entry x:Name="AuthorNationalityEntry" Placeholder="مثال: سعودي / أمريكي" />
+                        </Border>
+
+                        <Label Text="نبذة تعريفية (Bio — اختياري)" Style="{StaticResource FieldLabel}" />
+                        <Border Style="{StaticResource InputWrapper}" Padding="8,4">
+                            <Editor x:Name="AuthorBioEditor" HeightRequest="80" Placeholder="نبذة قصيرة عن المؤلف..." />
+                        </Border>
+
+                        <HorizontalStackLayout Spacing="8" Margin="0,10,0,0">
+                            <Button x:Name="SaveAuthorButton" Text="إنشاء المؤلف" Style="{StaticResource PrimaryButton}" Clicked="OnSaveAuthorClicked" />
+                            <Button Text="بيانات تجريبية" Style="{StaticResource SecondaryButton}" Clicked="OnFillSampleAuthorClicked" />
+                            <Button Text="جديد" Style="{StaticResource SecondaryButton}" Clicked="OnResetAuthorFormClicked" />
+                        </HorizontalStackLayout>
+                    </VerticalStackLayout>
+                </Border>
+            </ScrollView>
+
+            <!-- Right: Authors List & Author's Works Preview -->
+            <Border Grid.Column="1" Style="{StaticResource CardBorder}">
+                <Grid RowDefinitions="Auto,Auto,Auto,*" RowSpacing="10">
+                    <Grid Grid.Row="0" ColumnDefinitions="*,Auto">
+                        <Label Text="سجل المؤلفين" Style="{StaticResource SectionTitle}" />
+                        <Label x:Name="AuthorsCountLabel" Grid.Column="1" Style="{StaticResource MutedText}" VerticalOptions="Center" />
+                    </Grid>
+
+                    <Grid Grid.Row="1" ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                        <Border Grid.Column="0" Style="{StaticResource InputWrapper}">
+                            <Entry x:Name="AuthorSearchEntry" Placeholder="ابحث باسم المؤلف..." />
+                        </Border>
+                        <Button Grid.Column="1" Text="بحث" Style="{StaticResource PrimaryButton}" Clicked="OnSearchAuthorsClicked" />
+                    </Grid>
+
+                    <Border
+                        x:Name="AuthorWorksBox"
+                        Grid.Row="2"
+                        IsVisible="False"
+                        BackgroundColor="{StaticResource PrimarySoft}"
+                        Stroke="{StaticResource PrimarySoftBorder}"
+                        Padding="12,8"
+                        StrokeShape="RoundRectangle 8">
+                        <VerticalStackLayout Spacing="3">
+                            <Label x:Name="AuthorWorksHeaderLabel" FontSize="12" FontFamily="OpenSansSemibold" TextColor="{StaticResource PrimaryDark}" />
+                            <Label x:Name="AuthorWorksBodyLabel" FontSize="13" TextColor="{StaticResource TextPrimary}" LineBreakMode="WordWrap" />
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <CollectionView x:Name="AuthorsCollectionView" Grid.Row="3" SelectionMode="None">
+                        <CollectionView.EmptyView>
+                            <VerticalStackLayout Padding="24" HorizontalOptions="Center" VerticalOptions="Center">
+                                <Label Text="لا يوجد مؤلفون مسجلون بعد." Style="{StaticResource MutedText}" />
+                            </VerticalStackLayout>
+                        </CollectionView.EmptyView>
+                        <CollectionView.ItemTemplate>
+                            <DataTemplate x:DataType="catDtos:AuthorDTO">
+                                <Border Style="{StaticResource ItemCardBorder}" Margin="0,0,0,8">
+                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                                        <VerticalStackLayout Grid.Column="0" Spacing="3">
+                                            <HorizontalStackLayout Spacing="8">
+                                                <Label Text="{Binding AuthorId, StringFormat='#{0}'}" FontFamily="OpenSansSemibold" TextColor="{StaticResource Primary}" />
+                                                <Label Text="{Binding FullName}" FontFamily="OpenSansSemibold" FontSize="15" />
+                                            </HorizontalStackLayout>
+                                            <HorizontalStackLayout Spacing="12">
+                                                <Label Text="{Binding Nationality, StringFormat='الجنسية: {0}', TargetNullValue='الجنسية: —'}" Style="{StaticResource MutedText}" />
+                                                <Label Text="{Binding IsActive, StringFormat='نشط: {0}'}" Style="{StaticResource MutedText}" />
+                                            </HorizontalStackLayout>
+                                        </VerticalStackLayout>
+
+                                        <HorizontalStackLayout Grid.Column="1" Spacing="6" VerticalOptions="Center">
+                                            <Button Text="أعماله" Style="{StaticResource CompactButton}" CommandParameter="{Binding .}" Clicked="OnShowAuthorWorksClicked" />
+                                            <Button Text="تعديل" Style="{StaticResource CompactButton}" CommandParameter="{Binding .}" Clicked="OnEditAuthorClicked" />
+                                            <Button Text="تبديل الحالة" Style="{StaticResource CompactButton}" CommandParameter="{Binding .}" Clicked="OnToggleAuthorStatusClicked" />
+                                        </HorizontalStackLayout>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </CollectionView.ItemTemplate>
+                    </CollectionView>
+                </Grid>
+            </Border>
+
+        </Grid>
+
+    </Grid>
+</ContentPage>

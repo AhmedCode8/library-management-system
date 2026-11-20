@@ -1,6 +1,6 @@
 <Solution>
   <Folder Name="/1. Presentation Layer/">
-    <Project Path="LibraryManagementSystem.Console/LibraryManagementSystem.UI.csproj" />
+    <Project Path="LibraryManagementSystem.MauiUI/LibraryManagementSystem.MauiUI.csproj" Id="dfc3456c-d096-476d-99e6-2e8eef54a2c0" />
   </Folder>
   <Folder Name="/2. Business Layer/">
     <Project Path="LibraryManagementSystem.Business/LibraryManagementSystem.Business.csproj" />
