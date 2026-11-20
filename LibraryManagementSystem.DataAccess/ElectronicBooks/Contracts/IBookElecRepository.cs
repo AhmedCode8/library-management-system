@@ -1,4 +1,3 @@
-using LibraryManagementSystem.DTOs;
 using LibraryManagementSystem.DTOs.ElectronicBooks;
 
 namespace LibraryManagementSystem.DataAccess.Contracts
@@ -9,7 +8,6 @@ namespace LibraryManagementSystem.DataAccess.Contracts
         // 1. Core Manifestation Write Operations (OP-05)
         // =========================================================================
         int InsertBookElec(BookElecDTO dto);
-        (int WorkId, int ElecId) InsertWorkWithBookElecAtomic(WorkDTO workDto, BookElecDTO bookElecDto);
         bool UpdateBookElec(BookElecDTO dto);
         bool DeleteBookElec(int elecId);
         bool UpdateAccessUrl(int elecId, string newAccessUrl);

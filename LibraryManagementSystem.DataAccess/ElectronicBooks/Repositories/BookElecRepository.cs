@@ -1,6 +1,4 @@
 using LibraryManagementSystem.DataAccess.Contracts;
-using LibraryManagementSystem.DataAccess.Extensions;
-using LibraryManagementSystem.DTOs;
 using LibraryManagementSystem.DTOs.ElectronicBooks;
 using Microsoft.Data.SqlClient;
 using System.Data;
@@ -35,72 +33,6 @@ namespace LibraryManagementSystem.DataAccess.Repositories
             object? result = command.ExecuteScalar();
 
             return result != null && result != DBNull.Value ? Convert.ToInt32(result) : 0;
-        }
-
-        public (int WorkId, int ElecId) InsertWorkWithBookElecAtomic(WorkDTO workDto, BookElecDTO bookElecDto)
-        {
-            ArgumentNullException.ThrowIfNull(workDto, nameof(workDto));
-            ArgumentNullException.ThrowIfNull(bookElecDto, nameof(bookElecDto));
-
-            if (workDto.ContentType != WorkContentType.BookElec)
-            {
-                throw new ArgumentException(
-                    $"Atomic electronic book creation requires {nameof(WorkDTO.ContentType)} to be {nameof(WorkContentType.BookElec)}.",
-                    nameof(workDto));
-            }
-
-            using var connection = new SqlConnection(_connectionString);
-            connection.Open();
-
-            using var transaction = connection.BeginTransaction();
-            try
-            {
-                int newWorkId;
-                using (var workCommand = new SqlCommand(InsertWorkForAtomicBookElecQuery, connection, transaction))
-                {
-                    workCommand.Parameters.Add("@Title", SqlDbType.NVarChar, 500).Value = workDto.Title;
-                    workCommand.Parameters.Add("@ParentWorkId", SqlDbType.Int).Value = workDto.ParentWorkId.HasValue ? workDto.ParentWorkId.Value : DBNull.Value;
-                    workCommand.Parameters.Add("@PublicationYear", SqlDbType.Int).Value = workDto.PublicationYear.HasValue ? workDto.PublicationYear.Value : DBNull.Value;
-                    workCommand.Parameters.Add("@Language", SqlDbType.NVarChar, 100).Value = (object?)workDto.Language ?? DBNull.Value;
-                    workCommand.Parameters.Add("@Description", SqlDbType.NVarChar, -1).Value = (object?)workDto.Description ?? DBNull.Value;
-                    workCommand.Parameters.Add("@SubjectClassification", SqlDbType.NVarChar, 255).Value = (object?)workDto.SubjectClassification ?? DBNull.Value;
-                    workCommand.Parameters.Add("@DeweyDecimal", SqlDbType.NVarChar, 100).Value = (object?)workDto.DeweyDecimal ?? DBNull.Value;
-                    workCommand.Parameters.Add("@ContentType", SqlDbType.VarChar, 50).Value = WorkContentType.BookElec.ToSqlString();
-                    workCommand.Parameters.Add("@IsActive", SqlDbType.Bit).Value = workDto.IsActive;
-                    workCommand.Parameters.Add("@CreatedAt", SqlDbType.DateTime2).Value = workDto.CreatedAt;
-
-                    object? workResult = workCommand.ExecuteScalar();
-                    newWorkId = workResult != null && workResult != DBNull.Value ? Convert.ToInt32(workResult) : 0;
-                }
-
-                if (newWorkId <= 0)
-                {
-                    throw new InvalidOperationException("Failed to generate a valid work_id during atomic electronic book creation.");
-                }
-
-                int newElecId;
-                using (var elecCommand = new SqlCommand(InsertBookElecQuery, connection, transaction))
-                {
-                    elecCommand.Parameters.Add("@WorkId", SqlDbType.Int).Value = newWorkId;
-                    AddBookElecMetadataParameters(elecCommand, bookElecDto);
-
-                    object? elecResult = elecCommand.ExecuteScalar();
-                    newElecId = elecResult != null && elecResult != DBNull.Value ? Convert.ToInt32(elecResult) : 0;
-                }
-
-                if (newElecId <= 0)
-                {
-                    throw new InvalidOperationException("Failed to generate a valid elec_id during atomic electronic book creation.");
-                }
-
-                transaction.Commit();
-                return (newWorkId, newElecId);
-            }
-            catch
-            {
-                transaction.Rollback();
-                throw;
-            }
         }
 
         public bool UpdateBookElec(BookElecDTO dto)

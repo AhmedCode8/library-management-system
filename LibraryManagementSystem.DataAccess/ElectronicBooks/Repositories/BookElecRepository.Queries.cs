@@ -28,37 +28,7 @@ namespace LibraryManagementSystem.DataAccess.Repositories
             );
             SELECT CAST(SCOPE_IDENTITY() AS INT);";
 
-        // 2. Insert a parent intellectual work inside the atomic transaction (content_type locked to BOOK_ELEC)
-        private const string InsertWorkForAtomicBookElecQuery = @"
-            INSERT INTO dbo.work
-            (
-                title,
-                parent_work_id,
-                publication_year,
-                language,
-                description,
-                subject_classification,
-                dewey_decimal,
-                content_type,
-                is_active,
-                created_at
-            )
-            VALUES
-            (
-                @Title,
-                @ParentWorkId,
-                @PublicationYear,
-                @Language,
-                @Description,
-                @SubjectClassification,
-                @DeweyDecimal,
-                @ContentType,
-                @IsActive,
-                @CreatedAt
-            );
-            SELECT CAST(SCOPE_IDENTITY() AS INT);";
-
-        // 3. Update an existing electronic book manifestation (parent work_id is immutable)
+        // 2. Update an existing electronic book manifestation (parent work_id is immutable)
         private const string UpdateBookElecQuery = @"
             UPDATE dbo.book_elec
             SET
