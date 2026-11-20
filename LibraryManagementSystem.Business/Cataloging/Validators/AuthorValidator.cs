@@ -1,5 +1,5 @@
 using LibraryManagementSystem.Business.Common;
-using LibraryManagementSystem.DTOs;
+using LibraryManagementSystem.DTOs.Cataloging;
 using System.Text.RegularExpressions;
 
 namespace LibraryManagementSystem.Business.Validators

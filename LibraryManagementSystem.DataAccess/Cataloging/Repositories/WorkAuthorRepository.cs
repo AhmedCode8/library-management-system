@@ -1,6 +1,7 @@
 using LibraryManagementSystem.DataAccess.Contracts;
 using LibraryManagementSystem.DataAccess.Extensions;
 using LibraryManagementSystem.DTOs;
+using LibraryManagementSystem.DTOs.Cataloging;
 using Microsoft.Data.SqlClient;
 using System.Data;
 

@@ -1,5 +1,6 @@
 using LibraryManagementSystem.Business.Common;
 using LibraryManagementSystem.DTOs;
+using LibraryManagementSystem.DTOs.Cataloging;
 
 namespace LibraryManagementSystem.Business.Contracts
 {

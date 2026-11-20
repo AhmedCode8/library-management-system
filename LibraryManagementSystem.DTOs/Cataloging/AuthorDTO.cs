@@ -1,6 +1,4 @@
-using System;
-
-namespace LibraryManagementSystem.DTOs
+namespace LibraryManagementSystem.DTOs.Cataloging
 {
     /// <summary> Represents author data. </summary>
     public class AuthorDTO

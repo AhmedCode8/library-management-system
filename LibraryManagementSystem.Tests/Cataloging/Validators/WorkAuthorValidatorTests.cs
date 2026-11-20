@@ -1,6 +1,6 @@
 using LibraryManagementSystem.Business.Common;
 using LibraryManagementSystem.Business.Validators;
-using LibraryManagementSystem.DTOs;
+using LibraryManagementSystem.DTOs.Cataloging;
 
 namespace LibraryManagementSystem.Tests.Validators
 {

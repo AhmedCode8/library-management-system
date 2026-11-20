@@ -1,4 +1,4 @@
-namespace LibraryManagementSystem.DTOs
+namespace LibraryManagementSystem.DTOs.Cataloging
 {
     /// <summary> Represents the relationship between a work and an author. </summary>
     public class WorkAuthorDTO

@@ -1,7 +1,7 @@
 using LibraryManagementSystem.Business.Common;
 using LibraryManagementSystem.Business.Services;
 using LibraryManagementSystem.DataAccess.Contracts;
-using LibraryManagementSystem.DTOs;
+using LibraryManagementSystem.DTOs.Cataloging;
 using Moq;
 
 namespace LibraryManagementSystem.Tests.Services
