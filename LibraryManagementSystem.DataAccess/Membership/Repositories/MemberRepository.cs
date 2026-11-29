@@ -194,15 +194,15 @@ namespace LibraryManagementSystem.DataAccess.Repositories
 
         // Status & Integrity Checks
 
-        public bool UpdateMemberStatus(int memberId, string newStatus)
+        public bool UpdateMemberStatus(int memberId, MembershipStatus newStatus)
         {
-            ArgumentException.ThrowIfNullOrWhiteSpace(newStatus, nameof(newStatus));
+            //ArgumentException.ThrowIfNullOrWhiteSpace((string)newStatus, nameof(newStatus));
 
             using var connection = new SqlConnection(_connectionString);
             using var command = new SqlCommand(UpdateMemberStatusQuery, connection);
 
             command.Parameters.Add("@MemberId", SqlDbType.Int).Value = memberId;
-            command.Parameters.Add("@NewStatus", SqlDbType.NVarChar, 20).Value = newStatus;
+            command.Parameters.Add("@NewStatus", SqlDbType.VarChar, 50).Value = newStatus.ToSqlString();
 
             connection.Open();
             int rowsAffected = command.ExecuteNonQuery();

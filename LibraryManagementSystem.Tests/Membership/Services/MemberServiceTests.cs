@@ -479,7 +479,7 @@ namespace LibraryManagementSystem.Tests.Services
         }
 
         [Fact]
-        public void RenewMemberCard_WhenMemberWasExpired_ShouldRenewAndChangeStatusToActive()
+        public void RenewMemberCard_WhenMemberWasExpired_ShouldRenewViaRepositoryWithoutCallingUpdateMemberStatus()
         {
             // Arrange
             int memberId = 5;
@@ -494,7 +494,8 @@ namespace LibraryManagementSystem.Tests.Services
 
             // Assert
             Assert.True(result.IsSuccess);
-            _memberRepoMock.Verify(r => r.UpdateMemberStatus(memberId, MembershipStatus.Active.ToString()), Times.Once);
+            _memberRepoMock.Verify(r => r.RenewMembership(memberId, newExpiry), Times.Once);
+            _memberRepoMock.Verify(r => r.UpdateMemberStatus(It.IsAny<int>(), It.IsAny<MembershipStatus>()), Times.Never);
         }
 
         [Fact]
@@ -513,7 +514,28 @@ namespace LibraryManagementSystem.Tests.Services
 
             // Assert
             Assert.True(result.IsSuccess);
-            _memberRepoMock.Verify(r => r.UpdateMemberStatus(It.IsAny<int>(), It.IsAny<string>()), Times.Never);
+            _memberRepoMock.Verify(r => r.RenewMembership(memberId, newExpiry), Times.Once);
+            _memberRepoMock.Verify(r => r.UpdateMemberStatus(It.IsAny<int>(), It.IsAny<MembershipStatus>()), Times.Never);
+        }
+
+        [Fact]
+        public void RenewMemberCard_WhenDatabaseUpdateFails_ShouldReturnFailure()
+        {
+            // Arrange
+            int memberId = 7;
+            DateTime newExpiry = DateTime.Now.Date.AddDays(365);
+            var existingMember = new MemberDTO { MemberId = memberId, Status = MembershipStatus.Expired };
+
+            _memberRepoMock.Setup(r => r.GetById(memberId)).Returns(existingMember);
+            _memberRepoMock.Setup(r => r.RenewMembership(memberId, newExpiry)).Returns(false);
+
+            // Act
+            Result result = _sut.RenewMemberCard(memberId, newExpiry);
+
+            // Assert
+            Assert.True(result.IsFailure);
+            Assert.Equal("ERR_DB_UPDATE", result.ErrorCode);
+            _memberRepoMock.Verify(r => r.UpdateMemberStatus(It.IsAny<int>(), It.IsAny<MembershipStatus>()), Times.Never);
         }
 
         // =========================================================================
@@ -521,33 +543,71 @@ namespace LibraryManagementSystem.Tests.Services
         // =========================================================================
 
         [Theory]
-        [InlineData(0, "Active")]
-        [InlineData(-1, "Active")]
-        [InlineData(1, "")]
-        [InlineData(1, "   ")]
-        [InlineData(1, null)]
-        public void ChangeMemberStatus_WhenInputsAreInvalid_ShouldReturnFailure(int memberId, string? status)
+        [InlineData(0, MembershipStatus.Active)]
+        [InlineData(-1, MembershipStatus.Active)]
+        [InlineData(1, (MembershipStatus)999)]
+        [InlineData(1, (MembershipStatus)(-1))]
+        public void ChangeMemberStatus_WhenInputsAreInvalid_ShouldReturnFailure(int memberId, MembershipStatus status)
         {
             // Arrange & Act
-            Result result = _sut.ChangeMemberStatus(memberId, status!);
+            Result result = _sut.ChangeMemberStatus(memberId, status);
 
             // Assert
             Assert.True(result.IsFailure);
             Assert.Equal("ERR_INVALID_DATA", result.ErrorCode);
+            _memberRepoMock.Verify(r => r.GetById(It.IsAny<int>()), Times.Never);
+            _memberRepoMock.Verify(r => r.UpdateMemberStatus(It.IsAny<int>(), It.IsAny<MembershipStatus>()), Times.Never);
         }
 
         [Fact]
-        public void ChangeMemberStatus_WhenValidInputs_ShouldCallRepositoryAndReturnSuccess()
+        public void ChangeMemberStatus_WhenMemberDoesNotExist_ShouldReturnFailure()
         {
             // Arrange
-            _memberRepoMock.Setup(r => r.UpdateMemberStatus(1, "Suspended")).Returns(true);
+            int memberId = 99;
+            _memberRepoMock.Setup(r => r.GetById(memberId)).Returns((MemberDTO?)null);
 
             // Act
-            Result result = _sut.ChangeMemberStatus(1, "Suspended");
+            Result result = _sut.ChangeMemberStatus(memberId, MembershipStatus.Suspended);
+
+            // Assert
+            Assert.True(result.IsFailure);
+            Assert.Equal("ERR_MEMBER_NOT_FOUND", result.ErrorCode);
+            _memberRepoMock.Verify(r => r.GetById(memberId), Times.Once);
+            _memberRepoMock.Verify(r => r.UpdateMemberStatus(It.IsAny<int>(), It.IsAny<MembershipStatus>()), Times.Never);
+        }
+
+        [Fact]
+        public void ChangeMemberStatus_WhenDatabaseUpdateFails_ShouldReturnFailure()
+        {
+            // Arrange
+            var existingMember = CreateValidMemberDto();
+            _memberRepoMock.Setup(r => r.GetById(existingMember.MemberId)).Returns(existingMember);
+            _memberRepoMock.Setup(r => r.UpdateMemberStatus(existingMember.MemberId, MembershipStatus.Suspended)).Returns(false);
+
+            // Act
+            Result result = _sut.ChangeMemberStatus(existingMember.MemberId, MembershipStatus.Suspended);
+
+            // Assert
+            Assert.True(result.IsFailure);
+            Assert.Equal("ERR_DB_UPDATE", result.ErrorCode);
+            _memberRepoMock.Verify(r => r.UpdateMemberStatus(existingMember.MemberId, MembershipStatus.Suspended), Times.Once);
+        }
+
+        [Fact]
+        public void ChangeMemberStatus_WhenValidInputsAndMemberExists_ShouldCallRepositoryAndReturnSuccess()
+        {
+            // Arrange
+            var existingMember = CreateValidMemberDto();
+            _memberRepoMock.Setup(r => r.GetById(existingMember.MemberId)).Returns(existingMember);
+            _memberRepoMock.Setup(r => r.UpdateMemberStatus(existingMember.MemberId, MembershipStatus.Suspended)).Returns(true);
+
+            // Act
+            Result result = _sut.ChangeMemberStatus(existingMember.MemberId, MembershipStatus.Suspended);
 
             // Assert
             Assert.True(result.IsSuccess);
-            _memberRepoMock.Verify(r => r.UpdateMemberStatus(1, "Suspended"), Times.Once);
+            _memberRepoMock.Verify(r => r.GetById(existingMember.MemberId), Times.Once);
+            _memberRepoMock.Verify(r => r.UpdateMemberStatus(existingMember.MemberId, MembershipStatus.Suspended), Times.Once);
         }
 
         // =========================================================================
