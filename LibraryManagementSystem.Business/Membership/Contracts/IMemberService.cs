@@ -14,7 +14,8 @@ namespace LibraryManagementSystem.Business.Contracts
         // Administrative & lifecycle management
         Result UpdateMemberProfile(MemberDTO dto);
         Result RenewMemberCard(int memberId, DateTime newExpiryDate);
-        Result ChangeMemberStatus(int memberId, string newStatus);
+        // Result ChangeMemberStatus(int memberId, string newStatus);
+        Result ChangeMemberStatus(int memberId, MembershipStatus newStatus);
 
         // Catalog search
         IEnumerable<MemberDTO> SearchMembersCatalog(string? searchTerm, string? statusFilter, int? typeIdFilter);

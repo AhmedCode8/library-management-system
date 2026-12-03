@@ -169,11 +169,11 @@ namespace LibraryManagementSystem.Business.Services
                 return Result.Failure("Failed to renew the membership card.", "ERR_DB_UPDATE");
 
             // Step 4: Manage status transition based on pre-renewal status
-            if (existingMember.Status == MembershipStatus.Expired)
-            {
-                // Restore to Active only if the member was previously Expired
-                _memberRepo.UpdateMemberStatus(memberId, MembershipStatus.Active.ToString());
-            }
+            //if (existingMember.Status == MembershipStatus.Expired)
+            //{
+            //    // Restore to Active only if the member was previously Expired
+            //    _memberRepo.UpdateMemberStatus(memberId, MembershipStatus.Active.ToString());
+            //}
             // Note: Suspended members retain Suspended status after expiry renewal per policy.
 
             return Result.Success();
@@ -182,11 +182,16 @@ namespace LibraryManagementSystem.Business.Services
         // =========================================================================
         // Administrative Management: Manually Change Member Status
         // =========================================================================
-        public Result ChangeMemberStatus(int memberId, string newStatus)
+        public Result ChangeMemberStatus(int memberId, MembershipStatus newStatus)
         {
-            if (memberId <= 0 || string.IsNullOrWhiteSpace(newStatus))
+            if (memberId <= 0 || !Enum.IsDefined(newStatus))
                 return Result.Failure("Invalid member ID or status value.", "ERR_INVALID_DATA");
 
+            if (_memberRepo.GetById(memberId) == null)
+            {
+                return Result.Failure("Member not found.", "ERR_MEMBER_NOT_FOUND");
+
+            }
             // Additional status transition validation can be added here if needed
             bool isUpdated = _memberRepo.UpdateMemberStatus(memberId, newStatus);
 

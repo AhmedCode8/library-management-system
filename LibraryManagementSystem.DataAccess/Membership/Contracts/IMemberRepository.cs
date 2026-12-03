@@ -23,7 +23,8 @@ namespace LibraryManagementSystem.DataAccess.Extensions.Contracts
         bool MarkMemberAsExpired(int memberId);
 
         // Status & Integrity Checks
-        bool UpdateMemberStatus(int memberId, string newStatus);
+        // bool UpdateMemberStatus(int memberId, string newStatus);
+        bool UpdateMemberStatus(int memberId, MembershipStatus newStatus);
 
         // Checks uniqueness of UniversityId and Email (excluding optional excludeId).
         // Returns the conflicting field identifier ("UniversityIdOrEmail") if taken, or null otherwise.
