@@ -1,7 +1,4 @@
-using System;
-using LibraryManagementSystem.DTOs;
-
-namespace LibraryManagementSystem.DTOs.Inventory
+namespace LibraryManagementSystem.DTOs
 {
     /// <summary>
     /// Composite DTO combining a physical inventory copy with its parent print edition,

@@ -1,5 +1,4 @@
 using LibraryManagementSystem.DTOs;
-using LibraryManagementSystem.DTOs.Inventory;
 
 namespace LibraryManagementSystem.DataAccess.Contracts
 {
