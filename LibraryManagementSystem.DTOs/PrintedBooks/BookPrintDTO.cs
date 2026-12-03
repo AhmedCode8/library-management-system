@@ -1,4 +1,4 @@
-namespace LibraryManagementSystem.DTOs.PrintedBooks
+namespace LibraryManagementSystem.DTOs
 {
     /// <summary> Represents physical print edition data of a work. </summary>
     public class BookPrintDTO

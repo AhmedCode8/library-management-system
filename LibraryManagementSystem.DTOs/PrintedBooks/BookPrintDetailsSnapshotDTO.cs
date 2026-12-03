@@ -1,4 +1,4 @@
-namespace LibraryManagementSystem.DTOs.PrintedBooks
+namespace LibraryManagementSystem.DTOs
 {
     /// <summary>
     /// Composite DTO combining a print edition with its parent intellectual work metadata

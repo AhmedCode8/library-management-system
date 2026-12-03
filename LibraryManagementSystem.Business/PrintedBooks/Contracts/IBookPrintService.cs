@@ -1,5 +1,5 @@
 using LibraryManagementSystem.Business.Common;
-using LibraryManagementSystem.DTOs.PrintedBooks;
+using LibraryManagementSystem.DTOs;
 
 namespace LibraryManagementSystem.Business.Contracts
 {

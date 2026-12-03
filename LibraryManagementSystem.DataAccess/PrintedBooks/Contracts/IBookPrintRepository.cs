@@ -1,4 +1,4 @@
-using LibraryManagementSystem.DTOs.PrintedBooks;
+using LibraryManagementSystem.DTOs;
 
 namespace LibraryManagementSystem.DataAccess.Contracts
 {
