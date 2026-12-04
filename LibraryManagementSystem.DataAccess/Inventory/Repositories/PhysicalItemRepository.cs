@@ -264,7 +264,65 @@ namespace LibraryManagementSystem.DataAccess.Repositories
         }
 
         // =========================================================================
-        // 5. Parameter & Mapping Helpers
+        // 5. Damaged Barcode Replacement & Surrogate Identity Context (OP-09)
+        // =========================================================================
+
+        public bool ReplaceBarcode(int itemId, string newBarcode)
+        {
+            ArgumentException.ThrowIfNullOrWhiteSpace(newBarcode, nameof(newBarcode));
+
+            using var connection = new SqlConnection(_connectionString);
+            using var command = new SqlCommand(ReplaceBarcodeQuery, connection);
+
+            command.Parameters.Add("@ItemId", SqlDbType.Int).Value = itemId;
+            command.Parameters.Add("@NewBarcode", SqlDbType.NVarChar, 100).Value = newBarcode;
+
+            connection.Open();
+            int rowsAffected = command.ExecuteNonQuery();
+
+            return rowsAffected > 0;
+        }
+
+        public PhysicalItemBarcodeContextDTO? GetBarcodeContextById(int itemId)
+        {
+            using var connection = new SqlConnection(_connectionString);
+            using var command = new SqlCommand(GetBarcodeContextByIdQuery, connection);
+
+            command.Parameters.Add("@ItemId", SqlDbType.Int).Value = itemId;
+
+            connection.Open();
+            using var reader = command.ExecuteReader(CommandBehavior.SingleRow);
+
+            if (reader.Read())
+            {
+                return MapReaderToBarcodeContextDTO(reader);
+            }
+
+            return null;
+        }
+
+        public PhysicalItemBarcodeContextDTO? GetBarcodeContextByBarcode(string barcode)
+        {
+            ArgumentException.ThrowIfNullOrWhiteSpace(barcode, nameof(barcode));
+
+            using var connection = new SqlConnection(_connectionString);
+            using var command = new SqlCommand(GetBarcodeContextByBarcodeQuery, connection);
+
+            command.Parameters.Add("@Barcode", SqlDbType.NVarChar, 100).Value = barcode;
+
+            connection.Open();
+            using var reader = command.ExecuteReader(CommandBehavior.SingleRow);
+
+            if (reader.Read())
+            {
+                return MapReaderToBarcodeContextDTO(reader);
+            }
+
+            return null;
+        }
+
+        // =========================================================================
+        // 6. Parameter & Mapping Helpers
         // =========================================================================
 
         private static void AddPhysicalItemMetadataParameters(SqlCommand command, PhysicalItemDTO dto)
@@ -502,6 +560,56 @@ namespace LibraryManagementSystem.DataAccess.Repositories
                 IsWorkActive = reader.GetBoolean(isWorkActiveOrd),
                 PublisherId = reader.IsDBNull(publisherIdOrd) ? null : reader.GetInt32(publisherIdOrd),
                 PublisherName = reader.IsDBNull(publisherNameOrd) ? null : reader.GetString(publisherNameOrd)
+            };
+        }
+
+        private static PhysicalItemBarcodeContextDTO MapReaderToBarcodeContextDTO(SqlDataReader reader)
+        {
+            int itemIdOrd = reader.GetOrdinal("item_id");
+            int barcodeOrd = reader.GetOrdinal("barcode");
+            int bookPrintIdOrd = reader.GetOrdinal("book_print_id");
+            int statusOrd = reader.GetOrdinal("status");
+            int shelfLocationOrd = reader.GetOrdinal("shelf_location");
+            int isActiveOrd = reader.GetOrdinal("is_active");
+            int addedDateOrd = reader.GetOrdinal("added_date");
+            int updatedAtOrd = reader.GetOrdinal("updated_at");
+            int workIdOrd = reader.GetOrdinal("work_id");
+            int workTitleOrd = reader.GetOrdinal("work_title");
+            int editionNameOrd = reader.GetOrdinal("edition_name");
+            int isbnOrd = reader.GetOrdinal("isbn");
+            int publisherNameOrd = reader.GetOrdinal("publisher_name");
+            int totalLoansCountOrd = reader.GetOrdinal("total_loans_count");
+            int activeLoanIdOrd = reader.GetOrdinal("active_loan_id");
+            int activeLoanMemberIdOrd = reader.GetOrdinal("active_loan_member_id");
+            int activeLoanMemberNameOrd = reader.GetOrdinal("active_loan_member_name");
+            int activeLoanDateOrd = reader.GetOrdinal("active_loan_date");
+            int activeLoanDueDateOrd = reader.GetOrdinal("active_loan_due_date");
+            int activeReservationIdOrd = reader.GetOrdinal("active_reservation_id");
+            int activeReservationMemberIdOrd = reader.GetOrdinal("active_reservation_member_id");
+
+            return new PhysicalItemBarcodeContextDTO
+            {
+                ItemId = reader.GetInt32(itemIdOrd),
+                Barcode = reader.GetString(barcodeOrd),
+                BookPrintId = reader.GetInt32(bookPrintIdOrd),
+                Status = reader.GetString(statusOrd).ToPhysicalItemStatus(),
+                ShelfLocation = reader.IsDBNull(shelfLocationOrd) ? null : reader.GetString(shelfLocationOrd),
+                IsActive = reader.GetBoolean(isActiveOrd),
+                AddedDate = reader.GetDateTime(addedDateOrd),
+                UpdatedAt = reader.IsDBNull(updatedAtOrd) ? null : reader.GetDateTime(updatedAtOrd),
+                WorkId = reader.GetInt32(workIdOrd),
+                WorkTitle = reader.GetString(workTitleOrd),
+                EditionName = reader.IsDBNull(editionNameOrd) ? null : reader.GetString(editionNameOrd),
+                Isbn = reader.IsDBNull(isbnOrd) ? null : reader.GetString(isbnOrd),
+                PublisherName = reader.IsDBNull(publisherNameOrd) ? null : reader.GetString(publisherNameOrd),
+                TotalLoansCount = reader.GetInt32(totalLoansCountOrd),
+                ActiveLoanId = reader.IsDBNull(activeLoanIdOrd) ? null : reader.GetInt32(activeLoanIdOrd),
+                ActiveLoanMemberId = reader.IsDBNull(activeLoanMemberIdOrd) ? null : reader.GetInt32(activeLoanMemberIdOrd),
+                ActiveLoanMemberName = reader.IsDBNull(activeLoanMemberNameOrd) ? null : reader.GetString(activeLoanMemberNameOrd),
+                ActiveLoanDate = reader.IsDBNull(activeLoanDateOrd) ? null : reader.GetDateTime(activeLoanDateOrd),
+                ActiveLoanDueDate = reader.IsDBNull(activeLoanDueDateOrd) ? null : reader.GetDateTime(activeLoanDueDateOrd),
+                ActiveReservationId = reader.IsDBNull(activeReservationIdOrd) ? null : reader.GetInt32(activeReservationIdOrd),
+                ActiveReservationMemberId = reader.IsDBNull(activeReservationMemberIdOrd) ? null : reader.GetInt32(activeReservationMemberIdOrd)
             };
         }
     }

@@ -38,5 +38,27 @@ namespace LibraryManagementSystem.DataAccess.Contracts
         // =========================================================================
         int GetCountByBookPrintId(int bookPrintId, bool activeOnly = true);
         int GetAvailableCountByWorkId(int workId);
+
+        // =========================================================================
+        // 5. Damaged Barcode Replacement & Surrogate Identity Context (OP-09)
+        // =========================================================================
+
+        /// <summary>
+        /// Surgically replaces the barcode of an active physical item while stamping updated_at = GETDATE().
+        /// Never mutates item_id, book_print_id, status, or any linked loans/reservations records.
+        /// </summary>
+        bool ReplaceBarcode(int itemId, string newBarcode);
+
+        /// <summary>
+        /// Retrieves the physical item barcode replacement context (item + edition/work + active loan/reservation linkage)
+        /// by surrogate primary key in a single round-trip.
+        /// </summary>
+        PhysicalItemBarcodeContextDTO? GetBarcodeContextById(int itemId);
+
+        /// <summary>
+        /// Retrieves the physical item barcode replacement context by scanning the current or newly replaced barcode
+        /// (Unique Index Seek on dbo.physical_item.barcode).
+        /// </summary>
+        PhysicalItemBarcodeContextDTO? GetBarcodeContextByBarcode(string barcode);
     }
 }

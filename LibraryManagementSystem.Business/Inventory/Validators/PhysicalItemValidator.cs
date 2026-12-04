@@ -87,6 +87,36 @@ namespace LibraryManagementSystem.Business.Validators
         }
 
         /// <summary>
+        /// Validates a damaged barcode replacement pair (OP-09) in memory (zero DB calls):
+        /// checks old barcode format, new barcode format, and ensures both values differ.
+        /// </summary>
+        public static Result ValidateBarcodeReplacement(string? normalizedOld, string? normalizedNew)
+        {
+            if (ValidateBarcode(normalizedOld).IsFailure)
+            {
+                return Result.Failure(
+                    $"Old barcode is required, must not exceed {MaxBarcodeLength} characters, and must not contain any whitespace.",
+                    "ERR_INVALID_OLD_BARCODE");
+            }
+
+            if (ValidateBarcode(normalizedNew).IsFailure)
+            {
+                return Result.Failure(
+                    $"New barcode is required, must not exceed {MaxBarcodeLength} characters, and must not contain any whitespace.",
+                    "ERR_INVALID_NEW_BARCODE");
+            }
+
+            if (string.Equals(normalizedOld, normalizedNew, StringComparison.Ordinal))
+            {
+                return Result.Failure(
+                    "New barcode must be different from the current barcode.",
+                    "ERR_BARCODE_UNCHANGED");
+            }
+
+            return Result.Success();
+        }
+
+        /// <summary>
         /// Validates physical item fields for initial inventory provisioning (OP-08) in memory (zero DB calls).
         /// </summary>
         public static Result ValidateForProvisioning(PhysicalItemDTO dto)
