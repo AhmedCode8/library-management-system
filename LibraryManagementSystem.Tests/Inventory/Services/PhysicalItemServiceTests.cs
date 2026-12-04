@@ -732,5 +732,333 @@ namespace LibraryManagementSystem.Tests.Services
             Assert.True(result.IsSuccess);
             Assert.Equal(availableCount, result.Value);
         }
+
+        // =========================================================================
+        // OP-09: Damaged Barcode Replacement & Surrogate Identity Context Tests
+        // =========================================================================
+
+        private static PhysicalItemBarcodeContextDTO CreateSampleBarcodeContext(
+            int itemId = 42,
+            string barcode = "BC-NEW-99",
+            PhysicalItemStatus status = PhysicalItemStatus.Borrowed,
+            int? activeLoanId = 105,
+            int? activeReservationId = null)
+        {
+            return new PhysicalItemBarcodeContextDTO
+            {
+                ItemId = itemId,
+                Barcode = barcode,
+                BookPrintId = 20,
+                Status = status,
+                ShelfLocation = "Hall A - Shelf 3",
+                IsActive = true,
+                AddedDate = DateTime.Now.AddMonths(-2),
+                UpdatedAt = DateTime.Now,
+                WorkId = 10,
+                WorkTitle = "Clean Code",
+                EditionName = "1st Edition",
+                Isbn = "978-0-13-235088-4",
+                PublisherName = "Prentice Hall",
+                TotalLoansCount = activeLoanId.HasValue ? 3 : 1,
+                ActiveLoanId = activeLoanId,
+                ActiveLoanMemberId = activeLoanId.HasValue ? 77 : null,
+                ActiveLoanMemberName = activeLoanId.HasValue ? "Ali Hassan" : null,
+                ActiveLoanDate = activeLoanId.HasValue ? DateTime.Now.AddDays(-5) : null,
+                ActiveLoanDueDate = activeLoanId.HasValue ? DateTime.Now.AddDays(9) : null,
+                ActiveReservationId = activeReservationId,
+                ActiveReservationMemberId = activeReservationId.HasValue ? 88 : null
+            };
+        }
+
+        [Theory]
+        [InlineData(0)]
+        [InlineData(-5)]
+        public void ReplaceBarcodeByItemId_WhenItemIdIsInvalid_ShouldFailWithoutDbCalls(int invalidItemId)
+        {
+            Result result = _sut.ReplaceBarcodeByItemId(invalidItemId, "BC-NEW-99");
+
+            Assert.True(result.IsFailure);
+            Assert.Equal("ERR_INVALID_ITEM_ID", result.ErrorCode);
+            _physicalItemRepoMock.Verify(r => r.GetById(It.IsAny<int>()), Times.Never);
+            _physicalItemRepoMock.Verify(r => r.ReplaceBarcode(It.IsAny<int>(), It.IsAny<string>()), Times.Never);
+        }
+
+        [Theory]
+        [InlineData(null)]
+        [InlineData("")]
+        [InlineData("   ")]
+        [InlineData("BC NEW 99")]
+        public void ReplaceBarcodeByItemId_WhenNewBarcodeIsInvalid_ShouldFailWithoutDbCalls(string? invalidBarcode)
+        {
+            Result result = _sut.ReplaceBarcodeByItemId(42, invalidBarcode!);
+
+            Assert.True(result.IsFailure);
+            Assert.Equal("ERR_INVALID_BARCODE", result.ErrorCode);
+            _physicalItemRepoMock.Verify(r => r.GetById(It.IsAny<int>()), Times.Never);
+            _physicalItemRepoMock.Verify(r => r.ReplaceBarcode(It.IsAny<int>(), It.IsAny<string>()), Times.Never);
+        }
+
+        [Fact]
+        public void ReplaceBarcodeByItemId_WhenNewBarcodeExceeds100Chars_ShouldFailWithoutDbCalls()
+        {
+            Result result = _sut.ReplaceBarcodeByItemId(42, new string('X', 101));
+
+            Assert.True(result.IsFailure);
+            Assert.Equal("ERR_INVALID_BARCODE", result.ErrorCode);
+            _physicalItemRepoMock.Verify(r => r.GetById(It.IsAny<int>()), Times.Never);
+        }
+
+        [Fact]
+        public void ReplaceBarcodeByItemId_WhenItemNotFound_ShouldFailWithNotFound()
+        {
+            _physicalItemRepoMock.Setup(r => r.GetById(42)).Returns((PhysicalItemDTO?)null);
+
+            Result result = _sut.ReplaceBarcodeByItemId(42, "BC-NEW-99");
+
+            Assert.True(result.IsFailure);
+            Assert.Equal("ERR_PHYSICAL_ITEM_NOT_FOUND", result.ErrorCode);
+            _physicalItemRepoMock.Verify(r => r.IsBarcodeTaken(It.IsAny<string>(), It.IsAny<int?>()), Times.Never);
+            _physicalItemRepoMock.Verify(r => r.ReplaceBarcode(It.IsAny<int>(), It.IsAny<string>()), Times.Never);
+        }
+
+        [Fact]
+        public void ReplaceBarcodeByItemId_WhenItemIsInactive_ShouldRejectWithInactiveCode()
+        {
+            PhysicalItemDTO existing = CreateValidPhysicalItemDto(itemId: 42, barcode: "BC-OLD-01", isActive: false);
+            _physicalItemRepoMock.Setup(r => r.GetById(42)).Returns(existing);
+
+            Result result = _sut.ReplaceBarcodeByItemId(42, "BC-NEW-99");
+
+            Assert.True(result.IsFailure);
+            Assert.Equal("ERR_PHYSICAL_ITEM_INACTIVE", result.ErrorCode);
+            _physicalItemRepoMock.Verify(r => r.IsBarcodeTaken(It.IsAny<string>(), It.IsAny<int?>()), Times.Never);
+            _physicalItemRepoMock.Verify(r => r.ReplaceBarcode(It.IsAny<int>(), It.IsAny<string>()), Times.Never);
+        }
+
+        [Fact]
+        public void ReplaceBarcodeByItemId_WhenItemIsLost_ShouldRejectWithLostCode()
+        {
+            PhysicalItemDTO existing = CreateValidPhysicalItemDto(
+                itemId: 42,
+                barcode: "BC-OLD-01",
+                status: PhysicalItemStatus.Lost,
+                isActive: true);
+            _physicalItemRepoMock.Setup(r => r.GetById(42)).Returns(existing);
+
+            Result result = _sut.ReplaceBarcodeByItemId(42, "BC-NEW-99");
+
+            Assert.True(result.IsFailure);
+            Assert.Equal("ERR_PHYSICAL_ITEM_LOST", result.ErrorCode);
+            _physicalItemRepoMock.Verify(r => r.IsBarcodeTaken(It.IsAny<string>(), It.IsAny<int?>()), Times.Never);
+            _physicalItemRepoMock.Verify(r => r.ReplaceBarcode(It.IsAny<int>(), It.IsAny<string>()), Times.Never);
+        }
+
+        [Fact]
+        public void ReplaceBarcodeByItemId_WhenNewBarcodeMatchesExistingAfterNormalization_ShouldFailWithUnchanged()
+        {
+            PhysicalItemDTO existing = CreateValidPhysicalItemDto(itemId: 42, barcode: "BC-OLD-01");
+            _physicalItemRepoMock.Setup(r => r.GetById(42)).Returns(existing);
+
+            Result result = _sut.ReplaceBarcodeByItemId(42, "  bc-old-01  ");
+
+            Assert.True(result.IsFailure);
+            Assert.Equal("ERR_BARCODE_UNCHANGED", result.ErrorCode);
+            _physicalItemRepoMock.Verify(r => r.IsBarcodeTaken(It.IsAny<string>(), It.IsAny<int?>()), Times.Never);
+            _physicalItemRepoMock.Verify(r => r.ReplaceBarcode(It.IsAny<int>(), It.IsAny<string>()), Times.Never);
+        }
+
+        [Fact]
+        public void ReplaceBarcodeByItemId_WhenNewBarcodeIsAlreadyTakenByAnotherItem_ShouldFailWithDuplicateBarcode()
+        {
+            PhysicalItemDTO existing = CreateValidPhysicalItemDto(itemId: 42, barcode: "BC-OLD-01");
+            _physicalItemRepoMock.Setup(r => r.GetById(42)).Returns(existing);
+            _physicalItemRepoMock.Setup(r => r.IsBarcodeTaken("BC-NEW-99", 42)).Returns(true);
+
+            Result result = _sut.ReplaceBarcodeByItemId(42, "  bc-new-99  ");
+
+            Assert.True(result.IsFailure);
+            Assert.Equal("ERR_DUPLICATE_BARCODE", result.ErrorCode);
+            _physicalItemRepoMock.Verify(r => r.IsBarcodeTaken("BC-NEW-99", 42), Times.Once);
+            _physicalItemRepoMock.Verify(r => r.ReplaceBarcode(It.IsAny<int>(), It.IsAny<string>()), Times.Never);
+        }
+
+        [Theory]
+        [InlineData(PhysicalItemStatus.Available)]
+        [InlineData(PhysicalItemStatus.Borrowed)]
+        [InlineData(PhysicalItemStatus.Reserved)]
+        [InlineData(PhysicalItemStatus.Damaged)]
+        public void ReplaceBarcodeByItemId_WhenItemIsActiveAndAllowedStatus_ShouldNormalizeAndReplaceSuccessfully(
+            PhysicalItemStatus allowedStatus)
+        {
+            PhysicalItemDTO existing = CreateValidPhysicalItemDto(
+                itemId: 42,
+                barcode: "BC-OLD-01",
+                status: allowedStatus,
+                isActive: true);
+            _physicalItemRepoMock.Setup(r => r.GetById(42)).Returns(existing);
+            _physicalItemRepoMock.Setup(r => r.IsBarcodeTaken("BC-NEW-99", 42)).Returns(false);
+            _physicalItemRepoMock.Setup(r => r.ReplaceBarcode(42, "BC-NEW-99")).Returns(true);
+
+            Result result = _sut.ReplaceBarcodeByItemId(42, "  bc-new-99\r\n");
+
+            Assert.True(result.IsSuccess);
+            _physicalItemRepoMock.Verify(r => r.IsBarcodeTaken("BC-NEW-99", 42), Times.Once);
+            _physicalItemRepoMock.Verify(r => r.ReplaceBarcode(42, "BC-NEW-99"), Times.Once);
+        }
+
+        [Fact]
+        public void ReplaceBarcodeByItemId_WhenConcurrentUpdateReturnsFalse_ShouldFailWithDbUpdateError()
+        {
+            PhysicalItemDTO existing = CreateValidPhysicalItemDto(itemId: 42, barcode: "BC-OLD-01");
+            _physicalItemRepoMock.Setup(r => r.GetById(42)).Returns(existing);
+            _physicalItemRepoMock.Setup(r => r.IsBarcodeTaken("BC-NEW-99", 42)).Returns(false);
+            _physicalItemRepoMock.Setup(r => r.ReplaceBarcode(42, "BC-NEW-99")).Returns(false);
+
+            Result result = _sut.ReplaceBarcodeByItemId(42, "BC-NEW-99");
+
+            Assert.True(result.IsFailure);
+            Assert.Equal("ERR_DB_UPDATE", result.ErrorCode);
+        }
+
+        [Theory]
+        [InlineData("   ", "BC-NEW-99", "ERR_INVALID_OLD_BARCODE")]
+        [InlineData("BC OLD", "BC-NEW-99", "ERR_INVALID_OLD_BARCODE")]
+        [InlineData("BC-OLD-01", "   ", "ERR_INVALID_NEW_BARCODE")]
+        [InlineData("BC-OLD-01", "BC NEW", "ERR_INVALID_NEW_BARCODE")]
+        [InlineData("BC-OLD-01", "  bc-old-01  ", "ERR_BARCODE_UNCHANGED")]
+        public void ReplaceBarcodeByOldBarcode_WhenInMemoryValidationFails_ShouldRejectWithoutDbCalls(
+            string oldBarcode,
+            string newBarcode,
+            string expectedErrorCode)
+        {
+            Result result = _sut.ReplaceBarcodeByOldBarcode(oldBarcode, newBarcode);
+
+            Assert.True(result.IsFailure);
+            Assert.Equal(expectedErrorCode, result.ErrorCode);
+            _physicalItemRepoMock.Verify(r => r.GetByBarcode(It.IsAny<string>()), Times.Never);
+            _physicalItemRepoMock.Verify(r => r.IsBarcodeTaken(It.IsAny<string>(), It.IsAny<int?>()), Times.Never);
+            _physicalItemRepoMock.Verify(r => r.ReplaceBarcode(It.IsAny<int>(), It.IsAny<string>()), Times.Never);
+        }
+
+        [Fact]
+        public void ReplaceBarcodeByOldBarcode_WhenOldBarcodeNotFound_ShouldFailWithNotFound()
+        {
+            _physicalItemRepoMock.Setup(r => r.GetByBarcode("BC-OLD-01")).Returns((PhysicalItemDTO?)null);
+
+            Result result = _sut.ReplaceBarcodeByOldBarcode("  bc-old-01 ", "bc-new-99");
+
+            Assert.True(result.IsFailure);
+            Assert.Equal("ERR_PHYSICAL_ITEM_NOT_FOUND", result.ErrorCode);
+            _physicalItemRepoMock.Verify(r => r.GetByBarcode("BC-OLD-01"), Times.Once);
+            _physicalItemRepoMock.Verify(r => r.ReplaceBarcode(It.IsAny<int>(), It.IsAny<string>()), Times.Never);
+        }
+
+        [Fact]
+        public void ReplaceBarcodeByOldBarcode_WhenBorrowedItemIsValid_ShouldNormalizeAndPreserveIdentity()
+        {
+            PhysicalItemDTO existing = CreateValidPhysicalItemDto(
+                itemId: 42,
+                barcode: "BC-OLD-01",
+                status: PhysicalItemStatus.Borrowed,
+                isActive: true);
+            _physicalItemRepoMock.Setup(r => r.GetByBarcode("BC-OLD-01")).Returns(existing);
+            _physicalItemRepoMock.Setup(r => r.IsBarcodeTaken("BC-NEW-99", 42)).Returns(false);
+            _physicalItemRepoMock.Setup(r => r.ReplaceBarcode(42, "BC-NEW-99")).Returns(true);
+
+            Result result = _sut.ReplaceBarcodeByOldBarcode("  bc-old-01  ", "  bc-new-99  ");
+
+            Assert.True(result.IsSuccess);
+            _physicalItemRepoMock.Verify(r => r.GetByBarcode("BC-OLD-01"), Times.Once);
+            _physicalItemRepoMock.Verify(r => r.IsBarcodeTaken("BC-NEW-99", 42), Times.Once);
+            _physicalItemRepoMock.Verify(r => r.ReplaceBarcode(42, "BC-NEW-99"), Times.Once);
+        }
+
+        [Theory]
+        [InlineData(0)]
+        [InlineData(-1)]
+        public void GetBarcodeContextById_WhenItemIdIsInvalid_ShouldFailWithoutDbCall(int invalidId)
+        {
+            Result<PhysicalItemBarcodeContextDTO> result = _sut.GetBarcodeContextById(invalidId);
+
+            Assert.True(result.IsFailure);
+            Assert.Equal("ERR_INVALID_ITEM_ID", result.ErrorCode);
+            _physicalItemRepoMock.Verify(r => r.GetBarcodeContextById(It.IsAny<int>()), Times.Never);
+        }
+
+        [Fact]
+        public void GetBarcodeContextById_WhenFoundWithActiveLoan_ShouldReturnContextAndFlags()
+        {
+            PhysicalItemBarcodeContextDTO expected = CreateSampleBarcodeContext(
+                itemId: 42,
+                barcode: "BC-OLD-01",
+                status: PhysicalItemStatus.Borrowed,
+                activeLoanId: 105,
+                activeReservationId: null);
+            _physicalItemRepoMock.Setup(r => r.GetBarcodeContextById(42)).Returns(expected);
+
+            Result<PhysicalItemBarcodeContextDTO> result = _sut.GetBarcodeContextById(42);
+
+            Assert.True(result.IsSuccess);
+            Assert.Same(expected, result.Value);
+            Assert.True(result.Value!.HasActiveLoan);
+            Assert.False(result.Value.HasActiveReservation);
+            Assert.Equal(105, result.Value.ActiveLoanId);
+        }
+
+        [Fact]
+        public void GetBarcodeContextById_WhenNotFound_ShouldFailWithNotFound()
+        {
+            _physicalItemRepoMock.Setup(r => r.GetBarcodeContextById(42)).Returns((PhysicalItemBarcodeContextDTO?)null);
+
+            Result<PhysicalItemBarcodeContextDTO> result = _sut.GetBarcodeContextById(42);
+
+            Assert.True(result.IsFailure);
+            Assert.Equal("ERR_PHYSICAL_ITEM_NOT_FOUND", result.ErrorCode);
+        }
+
+        [Theory]
+        [InlineData("   ")]
+        [InlineData("BC NEW")]
+        public void GetBarcodeContextByBarcode_WhenBarcodeIsInvalid_ShouldFailWithoutDbCall(string invalidBarcode)
+        {
+            Result<PhysicalItemBarcodeContextDTO> result = _sut.GetBarcodeContextByBarcode(invalidBarcode);
+
+            Assert.True(result.IsFailure);
+            Assert.Equal("ERR_INVALID_BARCODE", result.ErrorCode);
+            _physicalItemRepoMock.Verify(r => r.GetBarcodeContextByBarcode(It.IsAny<string>()), Times.Never);
+        }
+
+        [Fact]
+        public void GetBarcodeContextByBarcode_AfterReplacement_ShouldNormalizeAndReturnSameSurrogateIdentityAndLinkage()
+        {
+            PhysicalItemBarcodeContextDTO expected = CreateSampleBarcodeContext(
+                itemId: 42,
+                barcode: "BC-NEW-99",
+                status: PhysicalItemStatus.Reserved,
+                activeLoanId: null,
+                activeReservationId: 309);
+            _physicalItemRepoMock.Setup(r => r.GetBarcodeContextByBarcode("BC-NEW-99")).Returns(expected);
+
+            Result<PhysicalItemBarcodeContextDTO> result = _sut.GetBarcodeContextByBarcode("  bc-new-99  ");
+
+            Assert.True(result.IsSuccess);
+            Assert.Equal(42, result.Value!.ItemId);
+            Assert.Equal("BC-NEW-99", result.Value.Barcode);
+            Assert.False(result.Value.HasActiveLoan);
+            Assert.True(result.Value.HasActiveReservation);
+            Assert.Equal(309, result.Value.ActiveReservationId);
+            _physicalItemRepoMock.Verify(r => r.GetBarcodeContextByBarcode("BC-NEW-99"), Times.Once);
+        }
+
+        [Fact]
+        public void GetBarcodeContextByBarcode_WhenNotFound_ShouldFailWithNotFound()
+        {
+            _physicalItemRepoMock.Setup(r => r.GetBarcodeContextByBarcode("BC-404")).Returns((PhysicalItemBarcodeContextDTO?)null);
+
+            Result<PhysicalItemBarcodeContextDTO> result = _sut.GetBarcodeContextByBarcode("bc-404");
+
+            Assert.True(result.IsFailure);
+            Assert.Equal("ERR_PHYSICAL_ITEM_NOT_FOUND", result.ErrorCode);
+        }
     }
 }

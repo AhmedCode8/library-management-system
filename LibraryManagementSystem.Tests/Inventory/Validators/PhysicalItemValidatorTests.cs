@@ -376,5 +376,72 @@ namespace LibraryManagementSystem.Tests.Validators
             Assert.True(result.IsFailure);
             Assert.Equal(expectedErrorCode, result.ErrorCode);
         }
+
+        // =========================================================================
+        // OP-09: ValidateBarcodeReplacement Tests
+        // =========================================================================
+
+        [Theory]
+        [InlineData(null)]
+        [InlineData("")]
+        [InlineData("   ")]
+        [InlineData("BC OLD")]
+        [InlineData("BC\tOLD")]
+        public void ValidateBarcodeReplacement_WhenOldBarcodeIsInvalid_ShouldFailWithInvalidOldBarcode(string? invalidOld)
+        {
+            Result result = PhysicalItemValidator.ValidateBarcodeReplacement(invalidOld, "BC-NEW-01");
+
+            Assert.True(result.IsFailure);
+            Assert.Equal("ERR_INVALID_OLD_BARCODE", result.ErrorCode);
+        }
+
+        [Fact]
+        public void ValidateBarcodeReplacement_WhenOldBarcodeExceeds100Chars_ShouldFailWithInvalidOldBarcode()
+        {
+            Result result = PhysicalItemValidator.ValidateBarcodeReplacement(new string('A', 101), "BC-NEW-01");
+
+            Assert.True(result.IsFailure);
+            Assert.Equal("ERR_INVALID_OLD_BARCODE", result.ErrorCode);
+        }
+
+        [Theory]
+        [InlineData(null)]
+        [InlineData("")]
+        [InlineData("   ")]
+        [InlineData("BC NEW")]
+        [InlineData("BC\nNEW")]
+        public void ValidateBarcodeReplacement_WhenNewBarcodeIsInvalid_ShouldFailWithInvalidNewBarcode(string? invalidNew)
+        {
+            Result result = PhysicalItemValidator.ValidateBarcodeReplacement("BC-OLD-01", invalidNew);
+
+            Assert.True(result.IsFailure);
+            Assert.Equal("ERR_INVALID_NEW_BARCODE", result.ErrorCode);
+        }
+
+        [Fact]
+        public void ValidateBarcodeReplacement_WhenNewBarcodeExceeds100Chars_ShouldFailWithInvalidNewBarcode()
+        {
+            Result result = PhysicalItemValidator.ValidateBarcodeReplacement("BC-OLD-01", new string('B', 101));
+
+            Assert.True(result.IsFailure);
+            Assert.Equal("ERR_INVALID_NEW_BARCODE", result.ErrorCode);
+        }
+
+        [Fact]
+        public void ValidateBarcodeReplacement_WhenOldAndNewAreIdentical_ShouldFailWithBarcodeUnchanged()
+        {
+            Result result = PhysicalItemValidator.ValidateBarcodeReplacement("BC-1001", "BC-1001");
+
+            Assert.True(result.IsFailure);
+            Assert.Equal("ERR_BARCODE_UNCHANGED", result.ErrorCode);
+        }
+
+        [Fact]
+        public void ValidateBarcodeReplacement_WhenBothValidAndDifferent_ShouldSucceed()
+        {
+            Result result = PhysicalItemValidator.ValidateBarcodeReplacement("BC-OLD-01", "BC-NEW-99");
+
+            Assert.True(result.IsSuccess);
+        }
     }
 }

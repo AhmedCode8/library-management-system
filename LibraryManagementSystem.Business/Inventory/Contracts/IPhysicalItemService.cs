@@ -32,5 +32,30 @@ namespace LibraryManagementSystem.Business.Contracts
         // =========================================================================
         Result<int> GetItemCountByBookPrintId(int bookPrintId, bool activeOnly = true);
         Result<int> GetAvailableCopyCountByWorkId(int workId);
+
+        // =========================================================================
+        // 4. Damaged Barcode Replacement & Surrogate Identity Context (OP-09)
+        // =========================================================================
+
+        /// <summary>
+        /// OP-09: Replaces a damaged barcode using the immutable surrogate ItemId while preserving
+        /// all linked loans and reservations unchanged.
+        /// </summary>
+        Result ReplaceBarcodeByItemId(int itemId, string newBarcode);
+
+        /// <summary>
+        /// OP-09: Replaces a damaged barcode by scanning or entering the old barcode and the new barcode.
+        /// </summary>
+        Result ReplaceBarcodeByOldBarcode(string oldBarcode, string newBarcode);
+
+        /// <summary>
+        /// Retrieves item details alongside read-only active loan and reservation linkage context by ItemId.
+        /// </summary>
+        Result<PhysicalItemBarcodeContextDTO> GetBarcodeContextById(int itemId);
+
+        /// <summary>
+        /// Retrieves item details alongside read-only active loan and reservation linkage context by Barcode.
+        /// </summary>
+        Result<PhysicalItemBarcodeContextDTO> GetBarcodeContextByBarcode(string barcode);
     }
 }

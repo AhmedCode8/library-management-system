@@ -335,5 +335,141 @@ namespace LibraryManagementSystem.Business.Services
 
             return Result<int>.Success(_physicalItemRepo.GetAvailableCountByWorkId(workId));
         }
+
+        // =========================================================================
+        // 4. Damaged Barcode Replacement & Surrogate Identity Context (OP-09)
+        // =========================================================================
+
+        public Result ReplaceBarcodeByItemId(int itemId, string newBarcode)
+        {
+            // Station 1: Item ID guard
+            if (itemId <= 0)
+            {
+                return Result.Failure("Physical item ID must be a positive integer.", "ERR_INVALID_ITEM_ID");
+            }
+
+            // Station 2: Normalize and validate new barcode in memory (Zero DB calls)
+            string normalizedNew = PhysicalItemValidator.NormalizeBarcode(newBarcode);
+            Result validation = PhysicalItemValidator.ValidateBarcode(normalizedNew);
+            if (validation.IsFailure)
+            {
+                return validation;
+            }
+
+            // Station 3: Fetch existing physical item
+            PhysicalItemDTO? existing = _physicalItemRepo.GetById(itemId);
+            if (existing == null)
+            {
+                return Result.Failure("Physical item not found.", "ERR_PHYSICAL_ITEM_NOT_FOUND");
+            }
+
+            // Station 4: Execute unified defensive barcode replacement pipeline
+            return ExecuteBarcodeReplacement(existing, normalizedNew);
+        }
+
+        public Result ReplaceBarcodeByOldBarcode(string oldBarcode, string newBarcode)
+        {
+            // Station 1: Normalize and validate both barcodes in memory (Zero DB calls)
+            string normalizedOld = PhysicalItemValidator.NormalizeBarcode(oldBarcode);
+            string normalizedNew = PhysicalItemValidator.NormalizeBarcode(newBarcode);
+            Result validation = PhysicalItemValidator.ValidateBarcodeReplacement(normalizedOld, normalizedNew);
+            if (validation.IsFailure)
+            {
+                return validation;
+            }
+
+            // Station 2: Fetch existing physical item by old barcode (Unique Index Seek)
+            PhysicalItemDTO? existing = _physicalItemRepo.GetByBarcode(normalizedOld);
+            if (existing == null)
+            {
+                return Result.Failure("Physical item not found.", "ERR_PHYSICAL_ITEM_NOT_FOUND");
+            }
+
+            // Station 3: Execute unified defensive barcode replacement pipeline
+            return ExecuteBarcodeReplacement(existing, normalizedNew);
+        }
+
+        public Result<PhysicalItemBarcodeContextDTO> GetBarcodeContextById(int itemId)
+        {
+            if (itemId <= 0)
+            {
+                return Result<PhysicalItemBarcodeContextDTO>.Failure(
+                    "Physical item ID must be a positive integer.",
+                    "ERR_INVALID_ITEM_ID");
+            }
+
+            PhysicalItemBarcodeContextDTO? context = _physicalItemRepo.GetBarcodeContextById(itemId);
+            if (context == null)
+            {
+                return Result<PhysicalItemBarcodeContextDTO>.Failure(
+                    "Physical item not found.",
+                    "ERR_PHYSICAL_ITEM_NOT_FOUND");
+            }
+
+            return Result<PhysicalItemBarcodeContextDTO>.Success(context);
+        }
+
+        public Result<PhysicalItemBarcodeContextDTO> GetBarcodeContextByBarcode(string barcode)
+        {
+            string normalizedBarcode = PhysicalItemValidator.NormalizeBarcode(barcode);
+            Result validation = PhysicalItemValidator.ValidateBarcode(normalizedBarcode);
+            if (validation.IsFailure)
+            {
+                return Result<PhysicalItemBarcodeContextDTO>.Failure(validation.ErrorMessage, validation.ErrorCode);
+            }
+
+            PhysicalItemBarcodeContextDTO? context = _physicalItemRepo.GetBarcodeContextByBarcode(normalizedBarcode);
+            if (context == null)
+            {
+                return Result<PhysicalItemBarcodeContextDTO>.Failure(
+                    "Physical item not found.",
+                    "ERR_PHYSICAL_ITEM_NOT_FOUND");
+            }
+
+            return Result<PhysicalItemBarcodeContextDTO>.Success(context);
+        }
+
+        private Result ExecuteBarcodeReplacement(PhysicalItemDTO existing, string normalizedNewBarcode)
+        {
+            // Station A: Active asset guard (OP-11 compatibility)
+            if (!existing.IsActive)
+            {
+                return Result.Failure(
+                    "Cannot replace the barcode of an inactive physical item.",
+                    "ERR_PHYSICAL_ITEM_INACTIVE");
+            }
+
+            // Station B: Lost asset guard
+            if (existing.Status == PhysicalItemStatus.Lost)
+            {
+                return Result.Failure(
+                    "Cannot replace the barcode of a lost physical item.",
+                    "ERR_PHYSICAL_ITEM_LOST");
+            }
+
+            // Station C: Non-identical barcode guard after normalization
+            string normalizedExisting = PhysicalItemValidator.NormalizeBarcode(existing.Barcode);
+            if (string.Equals(normalizedExisting, normalizedNewBarcode, StringComparison.Ordinal))
+            {
+                return Result.Failure(
+                    "New barcode must be different from the current barcode.",
+                    "ERR_BARCODE_UNCHANGED");
+            }
+
+            // Station D: Global barcode uniqueness guard (excluding current item_id)
+            if (_physicalItemRepo.IsBarcodeTaken(normalizedNewBarcode, excludeItemId: existing.ItemId))
+            {
+                return Result.Failure(
+                    $"Barcode '{normalizedNewBarcode}' is already assigned to another physical item.",
+                    "ERR_DUPLICATE_BARCODE");
+            }
+
+            // Station E: Surgical update on dbo.physical_item only (preserves item_id, loans & reservations)
+            bool isReplaced = _physicalItemRepo.ReplaceBarcode(existing.ItemId, normalizedNewBarcode);
+
+            return isReplaced
+                ? Result.Success()
+                : Result.Failure("Failed to replace the physical item barcode.", "ERR_DB_UPDATE");
+        }
     }
 }
