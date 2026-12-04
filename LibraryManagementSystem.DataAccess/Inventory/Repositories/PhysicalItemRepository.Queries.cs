@@ -292,5 +292,109 @@ namespace LibraryManagementSystem.DataAccess.Repositories
             WHERE bp.work_id = @WorkId
               AND pi.is_active = 1
               AND pi.status = 'AVAILABLE';";
+
+        // =========================================================================
+        // 5. Damaged Barcode Replacement & Surrogate Identity Context Queries (OP-09)
+        // =========================================================================
+
+        // 15. [Required] Surgically replace damaged barcode with surrogate identity isolation and updated_at stamp.
+        private const string ReplaceBarcodeQuery = @"
+            UPDATE dbo.physical_item
+            SET
+                barcode = @NewBarcode,
+                updated_at = GETDATE()
+            WHERE item_id = @ItemId
+              AND is_active = 1
+              AND barcode <> @NewBarcode;";
+
+        // 16. [High Priority] Retrieve barcode replacement context and circulation linkage proof by item_id.
+        private const string GetBarcodeContextByIdQuery = @"
+            SELECT
+                pi.item_id,
+                pi.barcode,
+                pi.book_print_id,
+                pi.status,
+                pi.shelf_location,
+                pi.is_active,
+                pi.added_date,
+                pi.updated_at,
+                bp.work_id,
+                w.title AS work_title,
+                bp.edition_name,
+                bp.isbn,
+                p.publisher_name,
+                (
+                    SELECT COUNT(*)
+                    FROM dbo.loans lh
+                    WHERE lh.item_id = pi.item_id
+                ) AS total_loans_count,
+                l.loan_id AS active_loan_id,
+                l.member_id AS active_loan_member_id,
+                m.full_name AS active_loan_member_name,
+                l.loan_date AS active_loan_date,
+                l.due_date AS active_loan_due_date,
+                res.res_id AS active_reservation_id,
+                res.member_id AS active_reservation_member_id
+            FROM dbo.physical_item pi
+            INNER JOIN dbo.book_print bp ON pi.book_print_id = bp.book_print_id
+            INNER JOIN dbo.work w ON bp.work_id = w.work_id
+            LEFT JOIN dbo.Publishers p ON bp.publisher_id = p.publisher_id
+            LEFT JOIN dbo.loans l ON l.item_id = pi.item_id AND l.return_date IS NULL
+            LEFT JOIN dbo.members m ON l.member_id = m.member_id
+            OUTER APPLY (
+                SELECT TOP (1)
+                    r.res_id,
+                    r.member_id
+                FROM dbo.reservations r
+                WHERE r.reserved_item_id = pi.item_id
+                  AND r.status = 'READY'
+                ORDER BY r.res_id ASC
+            ) res
+            WHERE pi.item_id = @ItemId;";
+
+        // 17. [High Priority] Retrieve barcode replacement context and circulation linkage proof by barcode (Unique Index Seek).
+        private const string GetBarcodeContextByBarcodeQuery = @"
+            SELECT
+                pi.item_id,
+                pi.barcode,
+                pi.book_print_id,
+                pi.status,
+                pi.shelf_location,
+                pi.is_active,
+                pi.added_date,
+                pi.updated_at,
+                bp.work_id,
+                w.title AS work_title,
+                bp.edition_name,
+                bp.isbn,
+                p.publisher_name,
+                (
+                    SELECT COUNT(*)
+                    FROM dbo.loans lh
+                    WHERE lh.item_id = pi.item_id
+                ) AS total_loans_count,
+                l.loan_id AS active_loan_id,
+                l.member_id AS active_loan_member_id,
+                m.full_name AS active_loan_member_name,
+                l.loan_date AS active_loan_date,
+                l.due_date AS active_loan_due_date,
+                res.res_id AS active_reservation_id,
+                res.member_id AS active_reservation_member_id
+            FROM dbo.physical_item pi
+            INNER JOIN dbo.book_print bp ON pi.book_print_id = bp.book_print_id
+            INNER JOIN dbo.work w ON bp.work_id = w.work_id
+            LEFT JOIN dbo.Publishers p ON bp.publisher_id = p.publisher_id
+            LEFT JOIN dbo.loans l ON l.item_id = pi.item_id AND l.return_date IS NULL
+            LEFT JOIN dbo.members m ON l.member_id = m.member_id
+            OUTER APPLY (
+                SELECT TOP (1)
+                    r.res_id,
+                    r.member_id
+                FROM dbo.reservations r
+                WHERE r.reserved_item_id = pi.item_id
+                  AND r.status = 'READY'
+                ORDER BY r.res_id ASC
+            ) res
+            WHERE pi.barcode = @Barcode;";
     }
 }
