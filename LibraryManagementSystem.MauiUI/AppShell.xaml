@@ -7,8 +7,11 @@
     xmlns:membership="clr-namespace:LibraryManagementSystem.MauiUI.Views.Membership"
     xmlns:cataloging="clr-namespace:LibraryManagementSystem.MauiUI.Views.Cataloging"
     xmlns:ebooks="clr-namespace:LibraryManagementSystem.MauiUI.Views.ElectronicBooks"
+    xmlns:journals="clr-namespace:LibraryManagementSystem.MauiUI.Views.Journals"
+    xmlns:printed="clr-namespace:LibraryManagementSystem.MauiUI.Views.PrintedBooks"
+    xmlns:inventory="clr-namespace:LibraryManagementSystem.MauiUI.Views.Inventory"
     FlyoutBehavior="Locked"
-    FlyoutWidth="270"
+    FlyoutWidth="275"
     Title="Library Management System">
 
     <Shell.FlyoutHeader>
@@ -19,7 +22,7 @@
                 FontSize="18"
                 TextColor="{StaticResource White}" />
             <Label
-                Text="MAUI Workbench • OP-01 → OP-05"
+                Text="MAUI Workbench • OP-01 → OP-09"
                 FontSize="12"
                 TextColor="#DBEAFE" />
         </VerticalStackLayout>
@@ -64,8 +67,32 @@
     </FlyoutItem>
 
     <!-- =================================================================== -->
+    <!-- 4. Academic Journals & Articles Module (OP-06)                      -->
+    <!-- =================================================================== -->
+    <FlyoutItem Title="الدوريات والمقالات [OP-06]" Route="journals-articles">
+        <ShellContent ContentTemplate="{DataTemplate journals:JournalsAndArticlesPage}" />
+    </FlyoutItem>
+
+    <!-- =================================================================== -->
+    <!-- 5. Printed Books & Publishers Module (OP-07)                        -->
+    <!-- =================================================================== -->
+    <FlyoutItem Title="الكتب المطبوعة والناشرون [OP-07]" Route="printed-books">
+        <ShellContent ContentTemplate="{DataTemplate printed:PrintedBooksPage}" />
+    </FlyoutItem>
+
+    <!-- =================================================================== -->
+    <!-- 6. Inventory & Barcode Replacement Module (OP-08, OP-09)            -->
+    <!-- =================================================================== -->
+    <FlyoutItem Title="المخزون: النسخ المادية [OP-08]" Route="inventory-items">
+        <ShellContent ContentTemplate="{DataTemplate inventory:PhysicalItemsPage}" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="المخزون: استبدال الباركود [OP-09]" Route="inventory-barcode-replacement">
+        <ShellContent ContentTemplate="{DataTemplate inventory:BarcodeReplacementPage}" />
+    </FlyoutItem>
+
+    <!-- =================================================================== -->
     <!-- Future Modules (Extensible Plug-In Points):                         -->
-    <!--   • Views/PrintedBooks (BookPrint & PhysicalItems)                  -->
     <!--   • Views/Loans        (Borrow / Return / Renew)                    -->
     <!--   • Views/Reservations (Hold Queue Management)                      -->
     <!--   • Views/Fines        (Late / Damage / Loss Payments)              -->

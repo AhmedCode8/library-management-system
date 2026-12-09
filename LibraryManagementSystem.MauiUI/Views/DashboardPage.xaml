@@ -7,13 +7,13 @@
     Title="لوحة البداية">
 
     <ScrollView Padding="24">
-        <VerticalStackLayout Spacing="20" MaximumWidthRequest="1100" HorizontalOptions="Fill">
+        <VerticalStackLayout Spacing="20" MaximumWidthRequest="1140" HorizontalOptions="Fill">
 
             <!-- Header -->
             <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
                 <VerticalStackLayout Grid.Column="0" Spacing="4">
                     <Label Text="نظام إدارة المكتبة — واجهة الاختبار (.NET MAUI)" Style="{StaticResource PageTitle}" />
-                    <Label Text="واجهة رفيعة (Thin UI) متصلة مباشرة بطبقة الأعمال لاختبار العمليات OP-01 إلى OP-05 وإدخال البيانات التجريبية." Style="{StaticResource PageSubtitle}" />
+                    <Label Text="واجهة رفيعة (Thin UI) متصلة مباشرة بطبقة الأعمال لاختبار العمليات OP-01 إلى OP-09 وإدخال البيانات التجريبية." Style="{StaticResource PageSubtitle}" />
                 </VerticalStackLayout>
 
                 <Button
@@ -28,55 +28,93 @@
             <!-- Status Banner -->
             <controls:ResultBanner x:Name="StatusBanner" />
 
-            <!-- Quick Live Metrics -->
+            <!-- Quick Live Metrics (Row 1: OP-01 to OP-05) -->
             <Grid ColumnDefinitions="*,*,*,*,*" ColumnSpacing="14">
                 <Border Grid.Column="0" Style="{StaticResource CardBorder}">
                     <VerticalStackLayout Spacing="4">
                         <Label Text="سياسات العضوية" Style="{StaticResource MutedText}" />
-                        <Label x:Name="MemberTypesCountLabel" Text="—" FontSize="26" FontFamily="OpenSansSemibold" TextColor="{StaticResource Primary}" />
+                        <Label x:Name="MemberTypesCountLabel" Text="—" FontSize="24" FontFamily="OpenSansSemibold" TextColor="{StaticResource Primary}" />
                     </VerticalStackLayout>
                 </Border>
 
                 <Border Grid.Column="1" Style="{StaticResource CardBorder}">
                     <VerticalStackLayout Spacing="4">
                         <Label Text="الأعضاء المسجلون" Style="{StaticResource MutedText}" />
-                        <Label x:Name="MembersCountLabel" Text="—" FontSize="26" FontFamily="OpenSansSemibold" TextColor="{StaticResource TealAccent}" />
+                        <Label x:Name="MembersCountLabel" Text="—" FontSize="24" FontFamily="OpenSansSemibold" TextColor="{StaticResource TealAccent}" />
                     </VerticalStackLayout>
                 </Border>
 
                 <Border Grid.Column="2" Style="{StaticResource CardBorder}">
                     <VerticalStackLayout Spacing="4">
                         <Label Text="الأعمال الفكرية" Style="{StaticResource MutedText}" />
-                        <Label x:Name="WorksCountLabel" Text="—" FontSize="26" FontFamily="OpenSansSemibold" TextColor="{StaticResource Primary}" />
+                        <Label x:Name="WorksCountLabel" Text="—" FontSize="24" FontFamily="OpenSansSemibold" TextColor="{StaticResource Primary}" />
                     </VerticalStackLayout>
                 </Border>
 
                 <Border Grid.Column="3" Style="{StaticResource CardBorder}">
                     <VerticalStackLayout Spacing="4">
                         <Label Text="المؤلفون" Style="{StaticResource MutedText}" />
-                        <Label x:Name="AuthorsCountLabel" Text="—" FontSize="26" FontFamily="OpenSansSemibold" TextColor="{StaticResource TealAccent}" />
+                        <Label x:Name="AuthorsCountLabel" Text="—" FontSize="24" FontFamily="OpenSansSemibold" TextColor="{StaticResource TealAccent}" />
                     </VerticalStackLayout>
                 </Border>
 
                 <Border Grid.Column="4" Style="{StaticResource CardBorder}">
                     <VerticalStackLayout Spacing="4">
                         <Label Text="الكتب الإلكترونية" Style="{StaticResource MutedText}" />
-                        <Label x:Name="ElectronicBooksCountLabel" Text="—" FontSize="26" FontFamily="OpenSansSemibold" TextColor="{StaticResource Primary}" />
+                        <Label x:Name="ElectronicBooksCountLabel" Text="—" FontSize="24" FontFamily="OpenSansSemibold" TextColor="{StaticResource Primary}" />
+                    </VerticalStackLayout>
+                </Border>
+            </Grid>
+
+            <!-- Quick Live Metrics (Row 2: OP-06 to OP-09) -->
+            <Grid ColumnDefinitions="*,*,*,*,*" ColumnSpacing="14">
+                <Border Grid.Column="0" Style="{StaticResource CardBorder}">
+                    <VerticalStackLayout Spacing="4">
+                        <Label Text="المجلات العلمية" Style="{StaticResource MutedText}" />
+                        <Label x:Name="JournalsCountLabel" Text="—" FontSize="24" FontFamily="OpenSansSemibold" TextColor="{StaticResource TealAccent}" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <Border Grid.Column="1" Style="{StaticResource CardBorder}">
+                    <VerticalStackLayout Spacing="4">
+                        <Label Text="المقالات [OP-06]" Style="{StaticResource MutedText}" />
+                        <Label x:Name="ArticlesCountLabel" Text="—" FontSize="24" FontFamily="OpenSansSemibold" TextColor="{StaticResource Primary}" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <Border Grid.Column="2" Style="{StaticResource CardBorder}">
+                    <VerticalStackLayout Spacing="4">
+                        <Label Text="الناشرون" Style="{StaticResource MutedText}" />
+                        <Label x:Name="PublishersCountLabel" Text="—" FontSize="24" FontFamily="OpenSansSemibold" TextColor="{StaticResource TealAccent}" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <Border Grid.Column="3" Style="{StaticResource CardBorder}">
+                    <VerticalStackLayout Spacing="4">
+                        <Label Text="الكتب المطبوعة [OP-07]" Style="{StaticResource MutedText}" />
+                        <Label x:Name="PrintedBooksCountLabel" Text="—" FontSize="24" FontFamily="OpenSansSemibold" TextColor="{StaticResource Primary}" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <Border Grid.Column="4" Style="{StaticResource CardBorder}">
+                    <VerticalStackLayout Spacing="4">
+                        <Label Text="النسخ المادية [OP-08/09]" Style="{StaticResource MutedText}" />
+                        <Label x:Name="PhysicalItemsCountLabel" Text="—" FontSize="24" FontFamily="OpenSansSemibold" TextColor="{StaticResource TealAccent}" />
                     </VerticalStackLayout>
                 </Border>
             </Grid>
 
             <!-- Operations Guide Cards -->
-            <Label Text="الوحدات والعمليات المتاحة للاختبار" Style="{StaticResource SectionTitle}" />
+            <Label Text="الوحدات والعمليات المتاحة للاختبار (OP-01 → OP-09)" Style="{StaticResource SectionTitle}" />
 
-            <Grid ColumnDefinitions="*,*,*" ColumnSpacing="16" RowDefinitions="Auto">
-                <!-- Membership Module Card -->
-                <Border Grid.Column="0" Style="{StaticResource CardBorder}">
+            <Grid ColumnDefinitions="*,*,*" ColumnSpacing="16" RowDefinitions="Auto,Auto" RowSpacing="16">
+                <!-- 1. Membership Module Card -->
+                <Border Grid.Row="0" Grid.Column="0" Style="{StaticResource CardBorder}">
                     <VerticalStackLayout Spacing="10">
                         <Label Text="1. وحدة العضوية (Membership)" Style="{StaticResource SectionTitle}" TextColor="{StaticResource Primary}" />
                         <Label Text="• إدارة سياسات العضوية (عرض، إضافة، تعديل، حذف)." Style="{StaticResource MutedText}" />
                         <Label Text="• [OP-01] تسجيل عضو جديد عبر IMemberService." Style="{StaticResource MutedText}" />
-                        <Label Text="• [OP-02] فحص وتحديث الأهلية وعرض بطاقة الرصيد، مع التعديل والتجديد." Style="{StaticResource MutedText}" />
+                        <Label Text="• [OP-02] فحص الأهلية وعرض بطاقة الرصيد، التعديل والتجديد." Style="{StaticResource MutedText}" />
                         <HorizontalStackLayout Spacing="8" Margin="0,6,0,0">
                             <Button Text="السياسات" Style="{StaticResource CompactButton}" CommandParameter="//membership-types" Clicked="OnNavigateClicked" />
                             <Button Text="OP-01" Style="{StaticResource CompactButton}" CommandParameter="//membership-register" Clicked="OnNavigateClicked" />
@@ -85,11 +123,11 @@
                     </VerticalStackLayout>
                 </Border>
 
-                <!-- Cataloging Module Card -->
-                <Border Grid.Column="1" Style="{StaticResource CardBorder}">
+                <!-- 2. Cataloging Module Card -->
+                <Border Grid.Row="0" Grid.Column="1" Style="{StaticResource CardBorder}">
                     <VerticalStackLayout Spacing="10">
                         <Label Text="2. وحدة الفهرسة (Cataloging)" Style="{StaticResource SectionTitle}" TextColor="{StaticResource TealAccent}" />
-                        <Label Text="• [OP-03] تسجيل وتعديل الأعمال الفكرية (جذري أو فرعي مع اختيار الأب)." Style="{StaticResource MutedText}" />
+                        <Label Text="• [OP-03] تسجيل وتعديل الأعمال الفكرية (جذري أو فرعي)." Style="{StaticResource MutedText}" />
                         <Label Text="• استعراض شجرة المسار (Breadcrumb) وفك الارتباط بالأب." Style="{StaticResource MutedText}" />
                         <Label Text="• [OP-04] إدارة المؤلفين وربط المساهمين بالأعمال بأدوار محددة." Style="{StaticResource MutedText}" />
                         <HorizontalStackLayout Spacing="8" Margin="0,6,0,0">
@@ -99,11 +137,11 @@
                     </VerticalStackLayout>
                 </Border>
 
-                <!-- Electronic Books Module Card -->
-                <Border Grid.Column="2" Style="{StaticResource CardBorder}">
+                <!-- 3. Electronic Books Module Card -->
+                <Border Grid.Row="0" Grid.Column="2" Style="{StaticResource CardBorder}">
                     <VerticalStackLayout Spacing="10">
-                        <Label Text="3. وحدة الكتب الإلكترونية (ElectronicBooks)" Style="{StaticResource SectionTitle}" TextColor="{StaticResource Primary}" />
-                        <Label Text="• [OP-05] إنشاء تجسيد كتاب إلكتروني لعمل قائم من نوع BOOK_ELEC." Style="{StaticResource MutedText}" />
+                        <Label Text="3. الكتب الإلكترونية (ElectronicBooks)" Style="{StaticResource SectionTitle}" TextColor="{StaticResource Primary}" />
+                        <Label Text="• [OP-05] إنشاء تجسيد كتاب إلكتروني لعمل من نوع BOOK_ELEC." Style="{StaticResource MutedText}" />
                         <Label Text="• دعم صيغ PDF و EPUB وحجم الملف والرابط وحماية DRM." Style="{StaticResource MutedText}" />
                         <Label Text="• تعديل البيانات، تحديث رابط الوصول، أو حذف التجسيد." Style="{StaticResource MutedText}" />
                         <HorizontalStackLayout Spacing="8" Margin="0,6,0,0">
@@ -111,18 +149,47 @@
                         </HorizontalStackLayout>
                     </VerticalStackLayout>
                 </Border>
-            </Grid>
 
-            <!-- Learning Note -->
-            <Border Style="{StaticResource CardBorder}" BackgroundColor="{StaticResource PrimarySoft}" Stroke="{StaticResource PrimarySoftBorder}">
-                <VerticalStackLayout Spacing="6">
-                    <Label Text="ملاحظة تعليمية حول بنية MAUI في هذا المشروع" FontFamily="OpenSansSemibold" TextColor="{StaticResource PrimaryDark}" />
-                    <Label
-                        Text="• AppShell.xaml يدير القائمة الجانبية الثابتة والتنقل بين الصفحات.&#10;• كل شاشة عبارة عن ContentPage مقسّمة بـ Grid و VerticalStackLayout و ScrollView بدون أي منطق أعمال أو SQL.&#10;• جميع الخدمات محقونة عبر DI في Startup/DependencyInjection.cs و MauiProgram.cs."
-                        TextColor="{StaticResource TextPrimary}"
-                        FontSize="13" />
-                </VerticalStackLayout>
-            </Border>
+                <!-- 4. Academic Journals & Articles Card -->
+                <Border Grid.Row="1" Grid.Column="0" Style="{StaticResource CardBorder}">
+                    <VerticalStackLayout Spacing="10">
+                        <Label Text="4. الدوريات والمقالات (Journals)" Style="{StaticResource SectionTitle}" TextColor="{StaticResource TealAccent}" />
+                        <Label Text="• إدارة المجلات والدوريات العلمية و ISSN عبر IJournalService." Style="{StaticResource MutedText}" />
+                        <Label Text="• [OP-06] تسجيل وتعديل المقالات العلمية وربطها بالمجلة والعمل." Style="{StaticResource MutedText}" />
+                        <Label Text="• فهرس بحثي ثلاثي للمقالات مع تصفية بالمجلة وحالة العمل." Style="{StaticResource MutedText}" />
+                        <HorizontalStackLayout Spacing="8" Margin="0,6,0,0">
+                            <Button Text="الدوريات والمقالات OP-06" Style="{StaticResource CompactButton}" CommandParameter="//journals-articles" Clicked="OnNavigateClicked" />
+                        </HorizontalStackLayout>
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- 5. Printed Books & Publishers Card -->
+                <Border Grid.Row="1" Grid.Column="1" Style="{StaticResource CardBorder}">
+                    <VerticalStackLayout Spacing="10">
+                        <Label Text="5. الكتب المطبوعة والناشرون" Style="{StaticResource SectionTitle}" TextColor="{StaticResource Primary}" />
+                        <Label Text="• إدارة دور النشر وتفعيلها/تعطيلها عبر IPublisherService." Style="{StaticResource MutedText}" />
+                        <Label Text="• [OP-07] تسجيل طبعات الكتب المطبوعة مع تحذير التكرار." Style="{StaticResource MutedText}" />
+                        <Label Text="• فحص جاهزية الطبعة لتزويد النسخ المادية (OP-08)." Style="{StaticResource MutedText}" />
+                        <HorizontalStackLayout Spacing="8" Margin="0,6,0,0">
+                            <Button Text="المطبوعة والناشرون OP-07" Style="{StaticResource CompactButton}" CommandParameter="//printed-books" Clicked="OnNavigateClicked" />
+                        </HorizontalStackLayout>
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- 6. Inventory & Barcode Replacement Card -->
+                <Border Grid.Row="1" Grid.Column="2" Style="{StaticResource CardBorder}">
+                    <VerticalStackLayout Spacing="10">
+                        <Label Text="6. المخزون واستبدال الباركود" Style="{StaticResource SectionTitle}" TextColor="{StaticResource TealAccent}" />
+                        <Label Text="• [OP-08] تزويد النسخ المادية بباركود فريد وموقع رف." Style="{StaticResource MutedText}" />
+                        <Label Text="• [OP-09] استبدال الباركود التالف عبر ItemId أو الباركود القديم." Style="{StaticResource MutedText}" />
+                        <Label Text="• عرض إثبات سلامة الارتباطات التداولية بالمفتاح البديل." Style="{StaticResource MutedText}" />
+                        <HorizontalStackLayout Spacing="8" Margin="0,6,0,0">
+                            <Button Text="المخزون OP-08" Style="{StaticResource CompactButton}" CommandParameter="//inventory-items" Clicked="OnNavigateClicked" />
+                            <Button Text="الباركود OP-09" Style="{StaticResource CompactButton}" CommandParameter="//inventory-barcode-replacement" Clicked="OnNavigateClicked" />
+                        </HorizontalStackLayout>
+                    </VerticalStackLayout>
+                </Border>
+            </Grid>
 
         </VerticalStackLayout>
     </ScrollView>

@@ -12,8 +12,14 @@ public partial class MemberEligibilityPage : ContentPage
     private List<MemberTypeDTO> _policies = [];
     private MemberDTO? _selectedMemberForEdit;
 
-    // Exact uppercase SQL values expected by MemberRepository
+    // Exact uppercase SQL values for search filter + strongly-typed Enum values for ChangeMemberStatus
     private static readonly List<string> StatusValues = ["ACTIVE", "SUSPENDED", "EXPIRED"];
+    private static readonly List<MembershipStatus> StatusEnums =
+    [
+        MembershipStatus.Active,
+        MembershipStatus.Suspended,
+        MembershipStatus.Expired
+    ];
 
     public MemberEligibilityPage(IMemberService memberService, IMemberTypeService memberTypeService)
     {
@@ -203,7 +209,7 @@ public partial class MemberEligibilityPage : ContentPage
             return;
         }
 
-        string newStatus = StatusValues[ChangeStatusPicker.SelectedIndex];
+        MembershipStatus newStatus = StatusEnums[ChangeStatusPicker.SelectedIndex];
 
         try
         {

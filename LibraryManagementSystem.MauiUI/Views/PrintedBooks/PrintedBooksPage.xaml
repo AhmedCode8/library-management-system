@@ -1,0 +1,339 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:controls="clr-namespace:LibraryManagementSystem.MauiUI.Views.Controls"
+    xmlns:dtos="clr-namespace:LibraryManagementSystem.DTOs;assembly=LibraryManagementSystem.DTOs"
+    x:Class="LibraryManagementSystem.MauiUI.Views.PrintedBooks.PrintedBooksPage"
+    Title="الكتب المطبوعة والناشرون (OP-07)">
+
+    <Grid RowDefinitions="Auto,Auto,Auto,*" Padding="24" RowSpacing="14">
+
+        <!-- Header -->
+        <Grid Grid.Row="0" ColumnDefinitions="*,Auto" ColumnSpacing="12">
+            <VerticalStackLayout Grid.Column="0" Spacing="2">
+                <Label Text="[OP-07] إدارة الكتب المطبوعة والناشرين (BookPrint &amp; Publishers)" Style="{StaticResource PageTitle}" />
+                <Label Text="تسجيل طبعات الكتب المطبوعة (IBookPrintService) وإدارة سجل الناشرين (IPublisherService)." Style="{StaticResource PageSubtitle}" />
+            </VerticalStackLayout>
+
+            <Button Grid.Column="1" Text="تحديث البيانات" Style="{StaticResource SecondaryButton}" Clicked="OnRefreshAllClicked" VerticalOptions="Center" />
+        </Grid>
+
+        <!-- Section Switcher -->
+        <HorizontalStackLayout Grid.Row="1" Spacing="10">
+            <Button
+                x:Name="TabBookPrintsButton"
+                Text="1. طبعات الكتب المطبوعة [OP-07]"
+                Style="{StaticResource PrimaryButton}"
+                Clicked="OnShowBookPrintsTabClicked" />
+            <Button
+                x:Name="TabPublishersButton"
+                Text="2. إدارة دور النشر والناشرين"
+                Style="{StaticResource SecondaryButton}"
+                Clicked="OnShowPublishersTabClicked" />
+        </HorizontalStackLayout>
+
+        <!-- Result Feedback Banner -->
+        <controls:ResultBanner x:Name="StatusBanner" Grid.Row="2" />
+
+        <!-- =============================================================== -->
+        <!-- TAB 1: OP-07 Printed Book Editions (IBookPrintService)          -->
+        <!-- =============================================================== -->
+        <Grid x:Name="BookPrintsSection" Grid.Row="3" ColumnDefinitions="460,*" ColumnSpacing="20" IsVisible="True">
+
+            <!-- Left: Create / Edit Printed Book Edition Form -->
+            <ScrollView Grid.Column="0">
+                <Border Style="{StaticResource CardBorder}" VerticalOptions="Start">
+                    <VerticalStackLayout Spacing="10">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <Label x:Name="BookPrintFormTitleLabel" Text="تسجيل طبعة كتاب مطبوع (OP-07)" Style="{StaticResource SectionTitle}" VerticalOptions="Center" />
+                            <Border
+                                x:Name="BookPrintEditBadge"
+                                Grid.Column="1"
+                                IsVisible="False"
+                                BackgroundColor="{StaticResource PrimarySoft}"
+                                Stroke="{StaticResource PrimarySoftBorder}"
+                                Padding="8,4"
+                                StrokeShape="RoundRectangle 6">
+                                <Label x:Name="BookPrintEditIdLabel" FontSize="12" TextColor="{StaticResource PrimaryDark}" FontFamily="OpenSansSemibold" />
+                            </Border>
+                        </Grid>
+
+                        <Grid ColumnDefinitions="*,Auto" VerticalOptions="Center">
+                            <Label Grid.Column="0" Text="العمل الفكري المرتبط (WorkId) *" Style="{StaticResource FieldLabel}" VerticalOptions="Center" />
+                            <HorizontalStackLayout Grid.Column="1" Spacing="4" VerticalOptions="Center">
+                                <CheckBox x:Name="OnlyBookPrintWorksCheckBox" IsChecked="True" CheckedChanged="OnOnlyBookPrintWorksChanged" />
+                                <Label Text="BookPrint فقط" Style="{StaticResource MutedText}" VerticalOptions="Center" />
+                            </HorizontalStackLayout>
+                        </Grid>
+                        <Border Style="{StaticResource InputWrapper}">
+                            <Picker x:Name="BookPrintWorkPicker" Title="اختر العمل الفكري" />
+                        </Border>
+
+                        <Grid ColumnDefinitions="*,Auto" VerticalOptions="Center">
+                            <Label Grid.Column="0" Text="الناشر (PublisherId — اختياري)" Style="{StaticResource FieldLabel}" VerticalOptions="Center" />
+                            <HorizontalStackLayout Grid.Column="1" Spacing="4" VerticalOptions="Center">
+                                <CheckBox x:Name="OnlyActivePublishersCheckBox" IsChecked="True" CheckedChanged="OnOnlyActivePublishersChanged" />
+                                <Label Text="النشطون فقط" Style="{StaticResource MutedText}" VerticalOptions="Center" />
+                            </HorizontalStackLayout>
+                        </Grid>
+                        <Border Style="{StaticResource InputWrapper}">
+                            <Picker x:Name="BookPrintPublisherPicker" Title="بدون ناشر" />
+                        </Border>
+
+                        <Label Text="اسم الطبعة (EditionName — اختياري)" Style="{StaticResource FieldLabel}" />
+                        <Border Style="{StaticResource InputWrapper}">
+                            <Entry x:Name="EditionNameEntry" Placeholder="مثال: الطبعة الأولى المنقحة / 2nd Edition" />
+                        </Border>
+
+                        <Grid ColumnDefinitions="*,140" ColumnSpacing="12">
+                            <VerticalStackLayout Grid.Column="0">
+                                <Label Text="الرقم الدولي (ISBN — اختياري)" Style="{StaticResource FieldLabel}" />
+                                <Border Style="{StaticResource InputWrapper}">
+                                    <Entry x:Name="BookPrintIsbnEntry" Placeholder="978-0-13-235088-4" />
+                                </Border>
+                            </VerticalStackLayout>
+
+                            <VerticalStackLayout Grid.Column="1">
+                                <Label Text="عدد الصفحات" Style="{StaticResource FieldLabel}" />
+                                <Border Style="{StaticResource InputWrapper}">
+                                    <Entry x:Name="PageCountEntry" Keyboard="Numeric" Placeholder="420" />
+                                </Border>
+                            </VerticalStackLayout>
+                        </Grid>
+
+                        <Grid ColumnDefinitions="*,150" ColumnSpacing="12">
+                            <VerticalStackLayout Grid.Column="0">
+                                <Label Text="نوع الغلاف (CoverType — اختياري)" Style="{StaticResource FieldLabel}" />
+                                <Border Style="{StaticResource InputWrapper}">
+                                    <Entry x:Name="CoverTypeEntry" Placeholder="Hardcover / Paperback" />
+                                </Border>
+                            </VerticalStackLayout>
+
+                            <VerticalStackLayout Grid.Column="1">
+                                <Label Text="اختيار سريع" Style="{StaticResource FieldLabel}" />
+                                <Border Style="{StaticResource InputWrapper}">
+                                    <Picker x:Name="QuickCoverTypePicker" Title="غلاف" SelectedIndexChanged="OnQuickCoverTypePicked" />
+                                </Border>
+                            </VerticalStackLayout>
+                        </Grid>
+
+                        <HorizontalStackLayout Spacing="8" Margin="0,10,0,0">
+                            <Button x:Name="SaveBookPrintButton" Text="إنشاء الطبعة (OP-07)" Style="{StaticResource PrimaryButton}" Clicked="OnSaveBookPrintClicked" />
+                            <Button Text="بيانات تجريبية" Style="{StaticResource SecondaryButton}" Clicked="OnFillSampleBookPrintClicked" />
+                            <Button Text="جديد" Style="{StaticResource SecondaryButton}" Clicked="OnResetBookPrintFormClicked" />
+                        </HorizontalStackLayout>
+                    </VerticalStackLayout>
+                </Border>
+            </ScrollView>
+
+            <!-- Right: Printed Books Catalog -->
+            <Border Grid.Column="1" Style="{StaticResource CardBorder}">
+                <Grid RowDefinitions="Auto,Auto,*" RowSpacing="10">
+                    <Grid Grid.Row="0" ColumnDefinitions="*,Auto">
+                        <Label Text="فهرس طبعات الكتب المطبوعة" Style="{StaticResource SectionTitle}" />
+                        <Label x:Name="BookPrintsCountLabel" Grid.Column="1" Style="{StaticResource MutedText}" VerticalOptions="Center" />
+                    </Grid>
+
+                    <!-- Filter Bar -->
+                    <Grid Grid.Row="1" ColumnDefinitions="*,160,130,Auto" ColumnSpacing="8">
+                        <Border Grid.Column="0" Style="{StaticResource InputWrapper}">
+                            <Entry x:Name="BookPrintSearchEntry" Placeholder="بحث بالعنوان أو الطبعة أو ISBN..." />
+                        </Border>
+                        <Border Grid.Column="1" Style="{StaticResource InputWrapper}">
+                            <Picker x:Name="FilterPublisherPicker" Title="الناشر" />
+                        </Border>
+                        <Border Grid.Column="2" Style="{StaticResource InputWrapper}">
+                            <Picker x:Name="FilterBookPrintActivePicker" Title="العمل" />
+                        </Border>
+                        <Button Grid.Column="3" Text="بحث" Style="{StaticResource PrimaryButton}" Clicked="OnSearchBookPrintsClicked" />
+                    </Grid>
+
+                    <!-- Printed Editions List -->
+                    <CollectionView x:Name="BookPrintsCollectionView" Grid.Row="2" SelectionMode="None">
+                        <CollectionView.EmptyView>
+                            <VerticalStackLayout Padding="24" HorizontalOptions="Center" VerticalOptions="Center">
+                                <Label Text="لا توجد طبعات مطبوعة مطابقة للبحث." Style="{StaticResource MutedText}" />
+                            </VerticalStackLayout>
+                        </CollectionView.EmptyView>
+                        <CollectionView.ItemTemplate>
+                            <DataTemplate x:DataType="dtos:BookPrintDetailsSnapshotDTO">
+                                <Border Style="{StaticResource ItemCardBorder}" Margin="0,0,0,8">
+                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                                        <VerticalStackLayout Grid.Column="0" Spacing="4">
+                                            <HorizontalStackLayout Spacing="8">
+                                                <Label Text="{Binding BookPrintId, StringFormat='#{0}'}" FontFamily="OpenSansSemibold" TextColor="{StaticResource Primary}" />
+                                                <Label Text="{Binding Title}" FontFamily="OpenSansSemibold" FontSize="15" />
+                                                <Border BackgroundColor="{StaticResource PrimarySoft}" Stroke="{StaticResource PrimarySoftBorder}" Padding="7,2" StrokeShape="RoundRectangle 5">
+                                                    <Label Text="{Binding EditionName, TargetNullValue='طبعة قياسية'}" FontSize="11" FontFamily="OpenSansSemibold" TextColor="{StaticResource PrimaryDark}" />
+                                                </Border>
+                                            </HorizontalStackLayout>
+
+                                            <HorizontalStackLayout Spacing="12">
+                                                <Label Text="{Binding WorkId, StringFormat='العمل: #{0}'}" Style="{StaticResource MutedText}" />
+                                                <Label Text="{Binding Isbn, StringFormat='ISBN: {0}', TargetNullValue='ISBN: —'}" Style="{StaticResource MutedText}" />
+                                                <Label Text="{Binding PageCount, StringFormat='الصفحات: {0}', TargetNullValue='الصفحات: —'}" Style="{StaticResource MutedText}" />
+                                                <Label Text="{Binding CoverType, StringFormat='الغلاف: {0}', TargetNullValue='الغلاف: —'}" Style="{StaticResource MutedText}" />
+                                            </HorizontalStackLayout>
+
+                                            <HorizontalStackLayout Spacing="12">
+                                                <Label Text="{Binding PublisherName, StringFormat='الناشر: {0}', TargetNullValue='الناشر: غير محدد'}" FontSize="12" TextColor="{StaticResource TealAccent}" />
+                                                <Label Text="{Binding IsWorkActive, StringFormat='العمل نشط: {0}'}" Style="{StaticResource MutedText}" />
+                                            </HorizontalStackLayout>
+                                        </VerticalStackLayout>
+
+                                        <HorizontalStackLayout Grid.Column="1" Spacing="6" VerticalOptions="Center">
+                                            <Button Text="فحص OP-08" Style="{StaticResource CompactButton}" CommandParameter="{Binding .}" Clicked="OnValidateProvisioningClicked" />
+                                            <Button Text="تعديل" Style="{StaticResource CompactButton}" CommandParameter="{Binding .}" Clicked="OnEditBookPrintClicked" />
+                                            <Button Text="حذف" Style="{StaticResource CompactDangerButton}" CommandParameter="{Binding .}" Clicked="OnDeleteBookPrintClicked" />
+                                        </HorizontalStackLayout>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </CollectionView.ItemTemplate>
+                    </CollectionView>
+                </Grid>
+            </Border>
+
+        </Grid>
+
+        <!-- =============================================================== -->
+        <!-- TAB 2: Publishers Management (IPublisherService — No-DELETE)    -->
+        <!-- =============================================================== -->
+        <Grid x:Name="PublishersSection" Grid.Row="3" ColumnDefinitions="440,*" ColumnSpacing="20" IsVisible="False">
+
+            <!-- Left: Create / Edit Publisher -->
+            <ScrollView Grid.Column="0">
+                <Border Style="{StaticResource CardBorder}" VerticalOptions="Start">
+                    <VerticalStackLayout Spacing="10">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <Label x:Name="PublisherFormTitleLabel" Text="تسجيل ناشر جديد" Style="{StaticResource SectionTitle}" VerticalOptions="Center" />
+                            <Border
+                                x:Name="PublisherEditBadge"
+                                Grid.Column="1"
+                                IsVisible="False"
+                                BackgroundColor="{StaticResource PrimarySoft}"
+                                Stroke="{StaticResource PrimarySoftBorder}"
+                                Padding="8,4"
+                                StrokeShape="RoundRectangle 6">
+                                <Label x:Name="PublisherEditIdLabel" FontSize="12" TextColor="{StaticResource PrimaryDark}" FontFamily="OpenSansSemibold" />
+                            </Border>
+                        </Grid>
+
+                        <Label Text="اسم الناشر / دار النشر (PublisherName) *" Style="{StaticResource FieldLabel}" />
+                        <Border Style="{StaticResource InputWrapper}">
+                            <Entry x:Name="PublisherNameEntry" Placeholder="مثال: دار المعرفة للنشر / O'Reilly Media" />
+                        </Border>
+
+                        <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                            <VerticalStackLayout Grid.Column="0">
+                                <Label Text="الدولة (Country)" Style="{StaticResource FieldLabel}" />
+                                <Border Style="{StaticResource InputWrapper}">
+                                    <Entry x:Name="PublisherCountryEntry" Placeholder="السعودية / USA" />
+                                </Border>
+                            </VerticalStackLayout>
+
+                            <VerticalStackLayout Grid.Column="1">
+                                <Label Text="سنة التأسيس" Style="{StaticResource FieldLabel}" />
+                                <Border Style="{StaticResource InputWrapper}">
+                                    <Entry x:Name="PublisherEstYearEntry" Keyboard="Numeric" Placeholder="1995" />
+                                </Border>
+                            </VerticalStackLayout>
+                        </Grid>
+
+                        <Label Text="البريد الإلكتروني للتواصل (ContactEmail)" Style="{StaticResource FieldLabel}" />
+                        <Border Style="{StaticResource InputWrapper}">
+                            <Entry x:Name="PublisherEmailEntry" Keyboard="Email" Placeholder="contact@publisher.com" />
+                        </Border>
+
+                        <Label Text="الموقع الإلكتروني (Website)" Style="{StaticResource FieldLabel}" />
+                        <Border Style="{StaticResource InputWrapper}">
+                            <Entry x:Name="PublisherWebsiteEntry" Keyboard="Url" Placeholder="https://www.publisher.com" />
+                        </Border>
+
+                        <Label Text="العنوان (Address)" Style="{StaticResource FieldLabel}" />
+                        <Border Style="{StaticResource InputWrapper}">
+                            <Entry x:Name="PublisherAddressEntry" Placeholder="المدينة، العنوان البريدي" />
+                        </Border>
+
+                        <HorizontalStackLayout Spacing="8" Margin="0,10,0,0">
+                            <Button x:Name="SavePublisherButton" Text="إنشاء الناشر" Style="{StaticResource PrimaryButton}" Clicked="OnSavePublisherClicked" />
+                            <Button Text="بيانات تجريبية" Style="{StaticResource SecondaryButton}" Clicked="OnFillSamplePublisherClicked" />
+                            <Button Text="جديد" Style="{StaticResource SecondaryButton}" Clicked="OnResetPublisherFormClicked" />
+                        </HorizontalStackLayout>
+                    </VerticalStackLayout>
+                </Border>
+            </ScrollView>
+
+            <!-- Right: Publishers List & Publisher Editions Preview -->
+            <Border Grid.Column="1" Style="{StaticResource CardBorder}">
+                <Grid RowDefinitions="Auto,Auto,Auto,*" RowSpacing="10">
+                    <Grid Grid.Row="0" ColumnDefinitions="*,Auto">
+                        <Label Text="سجل الناشرين (سياسة عدم الحذف — تفعيل/تعطيل)" Style="{StaticResource SectionTitle}" />
+                        <Label x:Name="PublishersCountLabel" Grid.Column="1" Style="{StaticResource MutedText}" VerticalOptions="Center" />
+                    </Grid>
+
+                    <Grid Grid.Row="1" ColumnDefinitions="*,140,Auto" ColumnSpacing="8">
+                        <Border Grid.Column="0" Style="{StaticResource InputWrapper}">
+                            <Entry x:Name="PublisherSearchEntry" Placeholder="بحث باسم الناشر أو البريد أو الدولة..." />
+                        </Border>
+                        <Border Grid.Column="1" Style="{StaticResource InputWrapper}">
+                            <Picker x:Name="FilterPublisherStatusPicker" Title="الحالة" />
+                        </Border>
+                        <Button Grid.Column="2" Text="بحث" Style="{StaticResource PrimaryButton}" Clicked="OnSearchPublishersClicked" />
+                    </Grid>
+
+                    <Border
+                        x:Name="PublisherEditionsBox"
+                        Grid.Row="2"
+                        IsVisible="False"
+                        BackgroundColor="{StaticResource PrimarySoft}"
+                        Stroke="{StaticResource PrimarySoftBorder}"
+                        Padding="12,8"
+                        StrokeShape="RoundRectangle 8">
+                        <VerticalStackLayout Spacing="3">
+                            <Label x:Name="PublisherEditionsHeaderLabel" FontSize="12" FontFamily="OpenSansSemibold" TextColor="{StaticResource PrimaryDark}" />
+                            <Label x:Name="PublisherEditionsBodyLabel" FontSize="13" TextColor="{StaticResource TextPrimary}" LineBreakMode="WordWrap" />
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <CollectionView x:Name="PublishersCollectionView" Grid.Row="3" SelectionMode="None">
+                        <CollectionView.EmptyView>
+                            <VerticalStackLayout Padding="24" HorizontalOptions="Center" VerticalOptions="Center">
+                                <Label Text="لا يوجد ناشرون مسجلون بعد." Style="{StaticResource MutedText}" />
+                            </VerticalStackLayout>
+                        </CollectionView.EmptyView>
+                        <CollectionView.ItemTemplate>
+                            <DataTemplate x:DataType="dtos:PublisherDTO">
+                                <Border Style="{StaticResource ItemCardBorder}" Margin="0,0,0,8">
+                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                                        <VerticalStackLayout Grid.Column="0" Spacing="3">
+                                            <HorizontalStackLayout Spacing="8">
+                                                <Label Text="{Binding PublisherId, StringFormat='#{0}'}" FontFamily="OpenSansSemibold" TextColor="{StaticResource Primary}" />
+                                                <Label Text="{Binding PublisherName}" FontFamily="OpenSansSemibold" FontSize="15" />
+                                            </HorizontalStackLayout>
+
+                                            <HorizontalStackLayout Spacing="12">
+                                                <Label Text="{Binding Country, StringFormat='الدولة: {0}', TargetNullValue='الدولة: —'}" Style="{StaticResource MutedText}" />
+                                                <Label Text="{Binding EstablishmentYear, StringFormat='التأسيس: {0}', TargetNullValue='التأسيس: —'}" Style="{StaticResource MutedText}" />
+                                                <Label Text="{Binding IsActive, StringFormat='نشط: {0}'}" Style="{StaticResource MutedText}" />
+                                            </HorizontalStackLayout>
+                                        </VerticalStackLayout>
+
+                                        <HorizontalStackLayout Grid.Column="1" Spacing="6" VerticalOptions="Center">
+                                            <Button Text="طبعاته" Style="{StaticResource CompactButton}" CommandParameter="{Binding .}" Clicked="OnShowPublisherEditionsClicked" />
+                                            <Button Text="تعديل" Style="{StaticResource CompactButton}" CommandParameter="{Binding .}" Clicked="OnEditPublisherClicked" />
+                                            <Button Text="تبديل الحالة" Style="{StaticResource CompactButton}" CommandParameter="{Binding .}" Clicked="OnTogglePublisherStatusClicked" />
+                                        </HorizontalStackLayout>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </CollectionView.ItemTemplate>
+                    </CollectionView>
+                </Grid>
+            </Border>
+
+        </Grid>
+
+    </Grid>
+</ContentPage>

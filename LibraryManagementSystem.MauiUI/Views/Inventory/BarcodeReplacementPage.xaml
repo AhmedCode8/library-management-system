@@ -1,0 +1,174 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:controls="clr-namespace:LibraryManagementSystem.MauiUI.Views.Controls"
+    x:Class="LibraryManagementSystem.MauiUI.Views.Inventory.BarcodeReplacementPage"
+    Title="استبدال الباركود التالف (OP-09)">
+
+    <Grid RowDefinitions="Auto,Auto,*" Padding="24" RowSpacing="16">
+
+        <!-- Header -->
+        <Grid Grid.Row="0" ColumnDefinitions="*,Auto" ColumnSpacing="12">
+            <VerticalStackLayout Grid.Column="0" Spacing="2">
+                <Label Text="[OP-09] استبدال الباركود التالف (Damaged Barcode Replacement)" Style="{StaticResource PageTitle}" />
+                <Label Text="استبدال باركود النسخة المادية مع الحفاظ على المفتاح البديل ItemId وسلامة جميع الإعارات والحجوزات المرتبطة." Style="{StaticResource PageSubtitle}" />
+            </VerticalStackLayout>
+
+            <Button Grid.Column="1" Text="تحديث قائمة النسخ" Style="{StaticResource SecondaryButton}" Clicked="OnRefreshItemsClicked" VerticalOptions="Center" />
+        </Grid>
+
+        <!-- Result Feedback Banner -->
+        <controls:ResultBanner x:Name="StatusBanner" Grid.Row="1" />
+
+        <!-- Split Workspace: Lookup & Replace (Left) + Context Proof Card (Right) -->
+        <Grid Grid.Row="2" ColumnDefinitions="470,*" ColumnSpacing="20">
+
+            <!-- Left Column: Step 1 (Identify Item) + Step 2 (Replace Barcode) -->
+            <ScrollView Grid.Column="0">
+                <VerticalStackLayout Spacing="16">
+
+                    <!-- Quick Picker & Lookup Card -->
+                    <Border Style="{StaticResource CardBorder}">
+                        <VerticalStackLayout Spacing="10">
+                            <Label Text="1. تحديد النسخة المادية وفحص السياق" Style="{StaticResource SectionTitle}" />
+
+                            <Label Text="اختيار سريع من النسخ المسجلة:" Style="{StaticResource FieldLabel}" />
+                            <Border Style="{StaticResource InputWrapper}">
+                                <Picker x:Name="QuickItemPicker" Title="اختر نسخة مادية..." SelectedIndexChanged="OnQuickItemSelected" />
+                            </Border>
+
+                            <BoxView HeightRequest="1" Color="{StaticResource BorderSubtle}" Margin="0,4" />
+
+                            <Label Text="أو البحث برقم النسخة (ItemId):" Style="{StaticResource FieldLabel}" />
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                <Border Grid.Column="0" Style="{StaticResource InputWrapper}">
+                                    <Entry x:Name="LookupItemIdEntry" Keyboard="Numeric" Placeholder="أدخل ItemId..." />
+                                </Border>
+                                <Button Grid.Column="1" Text="فحص السياق" Style="{StaticResource SecondaryButton}" Clicked="OnLookupByIdClicked" />
+                            </Grid>
+
+                            <Label Text="أو البحث بالباركود القديم/الحالي (OldBarcode):" Style="{StaticResource FieldLabel}" />
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                <Border Grid.Column="0" Style="{StaticResource InputWrapper}">
+                                    <Entry x:Name="LookupBarcodeEntry" Placeholder="امسح أو أدخل الباركود الحالي..." />
+                                </Border>
+                                <Button Grid.Column="1" Text="فحص السياق" Style="{StaticResource SecondaryButton}" Clicked="OnLookupByBarcodeClicked" />
+                            </Grid>
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <!-- Execute Barcode Replacement Card -->
+                    <Border Style="{StaticResource CardBorder}">
+                        <VerticalStackLayout Spacing="10">
+                            <Label Text="2. تنفيذ استبدال الباركود (OP-09)" Style="{StaticResource SectionTitle}" />
+
+                            <Label Text="الباركود الجديد (NewBarcode) *" Style="{StaticResource FieldLabel}" />
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                <Border Grid.Column="0" Style="{StaticResource InputWrapper}">
+                                    <Entry x:Name="NewBarcodeEntry" Placeholder="مثال: BC-NEW-2026-9901" />
+                                </Border>
+                                <Button Grid.Column="1" Text="توليد باركود" Style="{StaticResource SecondaryButton}" Clicked="OnGenerateNewBarcodeClicked" />
+                            </Grid>
+
+                            <Label Text="اختر طريقة الاستبدال المطلوب اختبارها:" Style="{StaticResource MutedText}" Margin="0,4,0,0" />
+
+                            <Button
+                                x:Name="ReplaceByIdButton"
+                                Text="استبدال عبر ItemId (ReplaceBarcodeByItemId)"
+                                Style="{StaticResource PrimaryButton}"
+                                Clicked="OnReplaceByIdClicked" />
+
+                            <Button
+                                x:Name="ReplaceByOldBarcodeButton"
+                                Text="استبدال عبر الباركود القديم (ReplaceBarcodeByOldBarcode)"
+                                Style="{StaticResource SuccessButtonStyle}"
+                                Clicked="OnReplaceByOldBarcodeClicked" />
+                        </VerticalStackLayout>
+                    </Border>
+
+                </VerticalStackLayout>
+            </ScrollView>
+
+            <!-- Right Column: Surrogate-Key Context & Circulation Linkage Proof -->
+            <ScrollView Grid.Column="1">
+                <VerticalStackLayout Spacing="16">
+
+                    <!-- Empty State Hint -->
+                    <Border x:Name="EmptyContextCard" Style="{StaticResource CardBorder}" BackgroundColor="{StaticResource SurfaceSubtle}">
+                        <VerticalStackLayout Padding="20" Spacing="6" HorizontalOptions="Center">
+                            <Label Text="لم يتم تحميل سياق نسخة مادية بعد" FontFamily="OpenSansSemibold" FontSize="15" HorizontalOptions="Center" />
+                            <Label Text="اختر نسخة من القائمة أو ابحث برقم ItemId / الباركود لعرض بطاقة الهوية والارتباطات التداولية." Style="{StaticResource MutedText}" HorizontalOptions="Center" HorizontalTextAlignment="Center" />
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <!-- Loaded Context Card -->
+                    <Border x:Name="ContextCard" Style="{StaticResource CardBorder}" IsVisible="False">
+                        <VerticalStackLayout Spacing="14">
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                                <VerticalStackLayout Grid.Column="0" Spacing="2">
+                                    <Label x:Name="ContextTitleLabel" FontFamily="OpenSansSemibold" FontSize="18" TextColor="{StaticResource TextPrimary}" />
+                                    <Label x:Name="ContextSubtitleLabel" Style="{StaticResource MutedText}" />
+                                </VerticalStackLayout>
+
+                                <Border Grid.Column="1" BackgroundColor="{StaticResource PrimarySoft}" Stroke="{StaticResource PrimarySoftBorder}" Padding="10,5" StrokeShape="RoundRectangle 8" VerticalOptions="Center">
+                                    <Label x:Name="ContextStatusBadgeLabel" FontFamily="OpenSansSemibold" FontSize="12" TextColor="{StaticResource PrimaryDark}" />
+                                </Border>
+                            </Grid>
+
+                            <BoxView HeightRequest="1" Color="{StaticResource BorderSubtle}" />
+
+                            <!-- Physical Item Identity Grid -->
+                            <Label Text="هوية النسخة المادية (المفتاح البديل الثابت)" Style="{StaticResource SectionTitle}" />
+                            <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="12">
+                                <Border Grid.Column="0" BackgroundColor="{StaticResource SurfaceSubtle}" Padding="12" StrokeShape="RoundRectangle 8">
+                                    <VerticalStackLayout Spacing="2">
+                                        <Label Text="ItemId (ثابت)" Style="{StaticResource MutedText}" />
+                                        <Label x:Name="CtxItemIdLabel" FontFamily="OpenSansSemibold" FontSize="16" TextColor="{StaticResource Primary}" />
+                                    </VerticalStackLayout>
+                                </Border>
+                                <Border Grid.Column="1" BackgroundColor="{StaticResource SurfaceSubtle}" Padding="12" StrokeShape="RoundRectangle 8">
+                                    <VerticalStackLayout Spacing="2">
+                                        <Label Text="الباركود الحالي" Style="{StaticResource MutedText}" />
+                                        <Label x:Name="CtxBarcodeLabel" FontFamily="OpenSansSemibold" FontSize="15" TextColor="{StaticResource TealAccent}" />
+                                    </VerticalStackLayout>
+                                </Border>
+                                <Border Grid.Column="2" BackgroundColor="{StaticResource SurfaceSubtle}" Padding="12" StrokeShape="RoundRectangle 8">
+                                    <VerticalStackLayout Spacing="2">
+                                        <Label Text="موقع الرف" Style="{StaticResource MutedText}" />
+                                        <Label x:Name="CtxShelfLabel" FontFamily="OpenSansSemibold" FontSize="14" />
+                                    </VerticalStackLayout>
+                                </Border>
+                                <Border Grid.Column="3" BackgroundColor="{StaticResource SurfaceSubtle}" Padding="12" StrokeShape="RoundRectangle 8">
+                                    <VerticalStackLayout Spacing="2">
+                                        <Label Text="النشاط" Style="{StaticResource MutedText}" />
+                                        <Label x:Name="CtxIsActiveLabel" FontFamily="OpenSansSemibold" FontSize="14" />
+                                    </VerticalStackLayout>
+                                </Border>
+                            </Grid>
+
+                            <!-- Bibliographic Info -->
+                            <Label x:Name="CtxBiblioLabel" Style="{StaticResource MutedText}" LineBreakMode="WordWrap" />
+                            <Label x:Name="CtxTimestampsLabel" Style="{StaticResource MutedText}" />
+
+                            <BoxView HeightRequest="1" Color="{StaticResource BorderSubtle}" />
+
+                            <!-- Circulation Linkage Proof -->
+                            <Label Text="إثبات سلامة الارتباطات التداولية (Surrogate-Key Proof)" Style="{StaticResource SectionTitle}" />
+
+                            <Border BackgroundColor="{StaticResource SuccessBg}" Stroke="{StaticResource SuccessBorder}" Padding="14" StrokeShape="RoundRectangle 10">
+                                <VerticalStackLayout Spacing="8">
+                                    <Label x:Name="CtxTotalLoansLabel" FontFamily="OpenSansSemibold" TextColor="{StaticResource SuccessText}" />
+                                    <Label x:Name="CtxActiveLoanLabel" TextColor="{StaticResource TextPrimary}" FontSize="13" LineBreakMode="WordWrap" />
+                                    <Label x:Name="CtxActiveReservationLabel" TextColor="{StaticResource TextPrimary}" FontSize="13" LineBreakMode="WordWrap" />
+                                </VerticalStackLayout>
+                            </Border>
+                        </VerticalStackLayout>
+                    </Border>
+
+                </VerticalStackLayout>
+            </ScrollView>
+
+        </Grid>
+    </Grid>
+</ContentPage>

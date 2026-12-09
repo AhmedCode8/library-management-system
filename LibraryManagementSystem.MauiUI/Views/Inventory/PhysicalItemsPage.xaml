@@ -1,0 +1,168 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:controls="clr-namespace:LibraryManagementSystem.MauiUI.Views.Controls"
+    xmlns:dtos="clr-namespace:LibraryManagementSystem.DTOs;assembly=LibraryManagementSystem.DTOs"
+    x:Class="LibraryManagementSystem.MauiUI.Views.Inventory.PhysicalItemsPage"
+    Title="النسخ المادية والمخزون (OP-08)">
+
+    <Grid RowDefinitions="Auto,Auto,*" Padding="24" RowSpacing="16">
+
+        <!-- Header -->
+        <Grid Grid.Row="0" ColumnDefinitions="*,Auto" ColumnSpacing="12">
+            <VerticalStackLayout Grid.Column="0" Spacing="2">
+                <Label Text="[OP-08] تزويد وإدارة النسخ المادية (Physical Items Inventory)" Style="{StaticResource PageTitle}" />
+                <Label Text="تزويد نسخ مادية جديدة بباركود فريد وتعديل بيانات الرف والحالة عبر IPhysicalItemService (سياسة عدم الحذف)." Style="{StaticResource PageSubtitle}" />
+            </VerticalStackLayout>
+
+            <HorizontalStackLayout Grid.Column="1" Spacing="8" VerticalOptions="Center">
+                <Button Text="بيانات تجريبية" Style="{StaticResource SecondaryButton}" Clicked="OnFillSampleClicked" />
+                <Button Text="تحديث" Style="{StaticResource SecondaryButton}" Clicked="OnRefreshClicked" />
+            </HorizontalStackLayout>
+        </Grid>
+
+        <!-- Result Feedback Banner -->
+        <controls:ResultBanner x:Name="StatusBanner" Grid.Row="1" />
+
+        <!-- Split Workspace: Form (Left) + Inventory Catalog (Right) -->
+        <Grid Grid.Row="2" ColumnDefinitions="460,*" ColumnSpacing="20">
+
+            <!-- Left Column: Provision / Update Physical Item -->
+            <ScrollView Grid.Column="0">
+                <Border Style="{StaticResource CardBorder}" VerticalOptions="Start">
+                    <VerticalStackLayout Spacing="10">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <Label x:Name="FormTitleLabel" Text="تزويد نسخة مادية جديدة (OP-08)" Style="{StaticResource SectionTitle}" VerticalOptions="Center" />
+                            <Border
+                                x:Name="EditingBadge"
+                                Grid.Column="1"
+                                IsVisible="False"
+                                BackgroundColor="{StaticResource PrimarySoft}"
+                                Stroke="{StaticResource PrimarySoftBorder}"
+                                Padding="8,4"
+                                StrokeShape="RoundRectangle 6">
+                                <Label x:Name="EditingIdLabel" FontSize="12" TextColor="{StaticResource PrimaryDark}" FontFamily="OpenSansSemibold" />
+                            </Border>
+                        </Grid>
+
+                        <Label Text="الطبعة المطبوعة المرتبطة (BookPrintId) *" Style="{StaticResource FieldLabel}" />
+                        <Border Style="{StaticResource InputWrapper}">
+                            <Picker x:Name="BookPrintPicker" Title="اختر الطبعة المطبوعة" />
+                        </Border>
+
+                        <Label Text="الباركود (Barcode) *" Style="{StaticResource FieldLabel}" />
+                        <Border Style="{StaticResource InputWrapper}">
+                            <Entry x:Name="BarcodeEntry" Placeholder="مثال: BC-2026-0001" />
+                        </Border>
+                        <Label
+                            x:Name="BarcodeImmutableHint"
+                            IsVisible="False"
+                            Text="لتعديل أو استبدال الباركود التالف لهذه النسخة، استخدم شاشة استبدال الباركود [OP-09]."
+                            FontSize="11"
+                            TextColor="{StaticResource TealAccent}" />
+
+                        <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                            <VerticalStackLayout Grid.Column="0">
+                                <Label Text="موقع الرف (ShelfLocation)" Style="{StaticResource FieldLabel}" />
+                                <Border Style="{StaticResource InputWrapper}">
+                                    <Entry x:Name="ShelfLocationEntry" Placeholder="A1-R3-S2" />
+                                </Border>
+                            </VerticalStackLayout>
+
+                            <VerticalStackLayout Grid.Column="1">
+                                <Label Text="السعر (Price — اختياري)" Style="{StaticResource FieldLabel}" />
+                                <Border Style="{StaticResource InputWrapper}">
+                                    <Entry x:Name="PriceEntry" Keyboard="Numeric" Placeholder="85.00" />
+                                </Border>
+                            </VerticalStackLayout>
+                        </Grid>
+
+                        <Label Text="المصدر (Source — اختياري)" Style="{StaticResource FieldLabel}" />
+                        <Border Style="{StaticResource InputWrapper}">
+                            <Entry x:Name="SourceEntry" Placeholder="مثال: شراء مباشر / إهداء / منحة" />
+                        </Border>
+
+                        <Label Text="ملاحظات الحالة المادية (ConditionNotes — اختياري)" Style="{StaticResource FieldLabel}" />
+                        <Border Style="{StaticResource InputWrapper}" Padding="8,4">
+                            <Editor x:Name="ConditionNotesEditor" HeightRequest="70" Placeholder="ملاحظات حول حالة الغلاف أو الصفحات..." />
+                        </Border>
+
+                        <HorizontalStackLayout Spacing="10" Margin="0,10,0,0">
+                            <Button x:Name="SaveButton" Text="تزويد النسخة المادية (OP-08)" Style="{StaticResource PrimaryButton}" Clicked="OnSaveClicked" />
+                            <Button Text="تفريغ / جديد" Style="{StaticResource SecondaryButton}" Clicked="OnResetFormClicked" />
+                        </HorizontalStackLayout>
+                    </VerticalStackLayout>
+                </Border>
+            </ScrollView>
+
+            <!-- Right Column: Search & Inventory List -->
+            <Border Grid.Column="1" Style="{StaticResource CardBorder}">
+                <Grid RowDefinitions="Auto,Auto,*" RowSpacing="10">
+                    <Grid Grid.Row="0" ColumnDefinitions="*,Auto">
+                        <Label Text="سجل المخزون والنسخ المادية" Style="{StaticResource SectionTitle}" />
+                        <Label x:Name="CountLabel" Grid.Column="1" Style="{StaticResource MutedText}" VerticalOptions="Center" />
+                    </Grid>
+
+                    <!-- Filter Bar -->
+                    <Grid Grid.Row="1" ColumnDefinitions="*,140,120,Auto" ColumnSpacing="8">
+                        <Border Grid.Column="0" Style="{StaticResource InputWrapper}">
+                            <Entry x:Name="SearchEntry" Placeholder="بحث بالباركود أو العنوان أو موقع الرف..." />
+                        </Border>
+                        <Border Grid.Column="1" Style="{StaticResource InputWrapper}">
+                            <Picker x:Name="FilterStatusPicker" Title="الحالة" />
+                        </Border>
+                        <Border Grid.Column="2" Style="{StaticResource InputWrapper}">
+                            <Picker x:Name="FilterActivePicker" Title="النشاط" />
+                        </Border>
+                        <Button Grid.Column="3" Text="بحث" Style="{StaticResource PrimaryButton}" Clicked="OnSearchClicked" />
+                    </Grid>
+
+                    <!-- Inventory List -->
+                    <CollectionView x:Name="ItemsCollectionView" Grid.Row="2" SelectionMode="None">
+                        <CollectionView.EmptyView>
+                            <VerticalStackLayout Padding="24" HorizontalOptions="Center" VerticalOptions="Center">
+                                <Label Text="لا توجد نسخ مادية مطابقة للبحث." Style="{StaticResource MutedText}" />
+                            </VerticalStackLayout>
+                        </CollectionView.EmptyView>
+                        <CollectionView.ItemTemplate>
+                            <DataTemplate x:DataType="dtos:PhysicalItemDetailsSnapshotDTO">
+                                <Border Style="{StaticResource ItemCardBorder}" Margin="0,0,0,8">
+                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                                        <VerticalStackLayout Grid.Column="0" Spacing="4">
+                                            <HorizontalStackLayout Spacing="8">
+                                                <Label Text="{Binding ItemId, StringFormat='#{0}'}" FontFamily="OpenSansSemibold" TextColor="{StaticResource Primary}" />
+                                                <Border BackgroundColor="{StaticResource PrimarySoft}" Stroke="{StaticResource PrimarySoftBorder}" Padding="7,2" StrokeShape="RoundRectangle 5">
+                                                    <Label Text="{Binding Barcode}" FontSize="11" FontFamily="OpenSansSemibold" TextColor="{StaticResource PrimaryDark}" />
+                                                </Border>
+                                                <Border BackgroundColor="{StaticResource SurfaceSubtle}" Padding="7,2" StrokeShape="RoundRectangle 5">
+                                                    <Label Text="{Binding Status}" FontSize="11" FontFamily="OpenSansSemibold" TextColor="{StaticResource TealAccent}" />
+                                                </Border>
+                                            </HorizontalStackLayout>
+
+                                            <Label Text="{Binding WorkTitle}" FontFamily="OpenSansSemibold" FontSize="14" />
+
+                                            <HorizontalStackLayout Spacing="12">
+                                                <Label Text="{Binding BookPrintId, StringFormat='الطبعة: #{0}'}" Style="{StaticResource MutedText}" />
+                                                <Label Text="{Binding EditionName, TargetNullValue='—'}" Style="{StaticResource MutedText}" />
+                                                <Label Text="{Binding ShelfLocation, StringFormat='الرف: {0}', TargetNullValue='الرف: —'}" Style="{StaticResource MutedText}" />
+                                                <Label Text="{Binding Price, StringFormat='السعر: {0:F2}', TargetNullValue='السعر: —'}" Style="{StaticResource MutedText}" />
+                                                <Label Text="{Binding IsActive, StringFormat='نشط: {0}'}" Style="{StaticResource MutedText}" />
+                                            </HorizontalStackLayout>
+                                        </VerticalStackLayout>
+
+                                        <HorizontalStackLayout Grid.Column="1" Spacing="6" VerticalOptions="Center">
+                                            <Button Text="تعديل" Style="{StaticResource CompactButton}" CommandParameter="{Binding .}" Clicked="OnEditItemClicked" />
+                                            <Button Text="استبدال باركود" Style="{StaticResource CompactButton}" CommandParameter="{Binding .}" Clicked="OnGoToBarcodeReplacementClicked" />
+                                        </HorizontalStackLayout>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </CollectionView.ItemTemplate>
+                    </CollectionView>
+                </Grid>
+            </Border>
+
+        </Grid>
+    </Grid>
+</ContentPage>

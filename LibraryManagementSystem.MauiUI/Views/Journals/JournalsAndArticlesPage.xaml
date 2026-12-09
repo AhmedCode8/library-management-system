@@ -1,0 +1,282 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:controls="clr-namespace:LibraryManagementSystem.MauiUI.Views.Controls"
+    xmlns:dtos="clr-namespace:LibraryManagementSystem.DTOs;assembly=LibraryManagementSystem.DTOs"
+    x:Class="LibraryManagementSystem.MauiUI.Views.Journals.JournalsAndArticlesPage"
+    Title="الدوريات والمقالات (OP-06)">
+
+    <Grid RowDefinitions="Auto,Auto,Auto,*" Padding="24" RowSpacing="14">
+
+        <!-- Header -->
+        <Grid Grid.Row="0" ColumnDefinitions="*,Auto" ColumnSpacing="12">
+            <VerticalStackLayout Grid.Column="0" Spacing="2">
+                <Label Text="[OP-06] إدارة الدوريات العلمية والمقالات (Journals &amp; Articles)" Style="{StaticResource PageTitle}" />
+                <Label Text="إنشاء وإدارة المجلات العلمية (IJournalService) وتسجيل تجسيدات المقالات للأعمال الفكرية (IArticleService)." Style="{StaticResource PageSubtitle}" />
+            </VerticalStackLayout>
+
+            <Button Grid.Column="1" Text="تحديث البيانات" Style="{StaticResource SecondaryButton}" Clicked="OnRefreshAllClicked" VerticalOptions="Center" />
+        </Grid>
+
+        <!-- Section Switcher -->
+        <HorizontalStackLayout Grid.Row="1" Spacing="10">
+            <Button
+                x:Name="TabArticlesButton"
+                Text="1. المقالات العلمية [OP-06]"
+                Style="{StaticResource PrimaryButton}"
+                Clicked="OnShowArticlesTabClicked" />
+            <Button
+                x:Name="TabJournalsButton"
+                Text="2. إدارة المجلات والدوريات"
+                Style="{StaticResource SecondaryButton}"
+                Clicked="OnShowJournalsTabClicked" />
+        </HorizontalStackLayout>
+
+        <!-- Result Feedback Banner -->
+        <controls:ResultBanner x:Name="StatusBanner" Grid.Row="2" />
+
+        <!-- =============================================================== -->
+        <!-- TAB 1: OP-06 Academic Articles (IArticleService)                -->
+        <!-- =============================================================== -->
+        <Grid x:Name="ArticlesSection" Grid.Row="3" ColumnDefinitions="460,*" ColumnSpacing="20" IsVisible="True">
+
+            <!-- Left: Create / Edit Article Form -->
+            <ScrollView Grid.Column="0">
+                <Border Style="{StaticResource CardBorder}" VerticalOptions="Start">
+                    <VerticalStackLayout Spacing="10">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <Label x:Name="ArticleFormTitleLabel" Text="تسجيل مقال علمي جديد (OP-06)" Style="{StaticResource SectionTitle}" VerticalOptions="Center" />
+                            <Border
+                                x:Name="ArticleEditBadge"
+                                Grid.Column="1"
+                                IsVisible="False"
+                                BackgroundColor="{StaticResource PrimarySoft}"
+                                Stroke="{StaticResource PrimarySoftBorder}"
+                                Padding="8,4"
+                                StrokeShape="RoundRectangle 6">
+                                <Label x:Name="ArticleEditIdLabel" FontSize="12" TextColor="{StaticResource PrimaryDark}" FontFamily="OpenSansSemibold" />
+                            </Border>
+                        </Grid>
+
+                        <Grid ColumnDefinitions="*,Auto" VerticalOptions="Center">
+                            <Label Grid.Column="0" Text="العمل الفكري المرتبط (WorkId) *" Style="{StaticResource FieldLabel}" VerticalOptions="Center" />
+                            <HorizontalStackLayout Grid.Column="1" Spacing="4" VerticalOptions="Center">
+                                <CheckBox x:Name="OnlyArticleWorksCheckBox" IsChecked="True" CheckedChanged="OnOnlyArticleWorksChanged" />
+                                <Label Text="Article فقط" Style="{StaticResource MutedText}" VerticalOptions="Center" />
+                            </HorizontalStackLayout>
+                        </Grid>
+                        <Border Style="{StaticResource InputWrapper}">
+                            <Picker x:Name="ArticleWorkPicker" Title="اختر العمل الفكري" />
+                        </Border>
+
+                        <Label Text="المجلة العلمية (JournalId) *" Style="{StaticResource FieldLabel}" />
+                        <Border Style="{StaticResource InputWrapper}">
+                            <Picker x:Name="ArticleJournalPicker" Title="اختر المجلة العلمية" />
+                        </Border>
+
+                        <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                            <VerticalStackLayout Grid.Column="0">
+                                <Label Text="المجلد (Volume — اختياري)" Style="{StaticResource FieldLabel}" />
+                                <Border Style="{StaticResource InputWrapper}">
+                                    <Entry x:Name="ArticleVolumeEntry" Keyboard="Numeric" Placeholder="12" />
+                                </Border>
+                            </VerticalStackLayout>
+
+                            <VerticalStackLayout Grid.Column="1">
+                                <Label Text="العدد (Issue — اختياري)" Style="{StaticResource FieldLabel}" />
+                                <Border Style="{StaticResource InputWrapper}">
+                                    <Entry x:Name="ArticleIssueEntry" Keyboard="Numeric" Placeholder="3" />
+                                </Border>
+                            </VerticalStackLayout>
+                        </Grid>
+
+                        <Label Text="نطاق الصفحات (PagesRange — اختياري)" Style="{StaticResource FieldLabel}" />
+                        <Border Style="{StaticResource InputWrapper}">
+                            <Entry x:Name="ArticlePagesRangeEntry" Placeholder="مثال: 45-62" />
+                        </Border>
+
+                        <HorizontalStackLayout Spacing="8" Margin="0,10,0,0">
+                            <Button x:Name="SaveArticleButton" Text="تسجيل المقال (OP-06)" Style="{StaticResource PrimaryButton}" Clicked="OnSaveArticleClicked" />
+                            <Button Text="بيانات تجريبية" Style="{StaticResource SecondaryButton}" Clicked="OnFillSampleArticleClicked" />
+                            <Button Text="جديد" Style="{StaticResource SecondaryButton}" Clicked="OnResetArticleFormClicked" />
+                        </HorizontalStackLayout>
+                    </VerticalStackLayout>
+                </Border>
+            </ScrollView>
+
+            <!-- Right: Academic Articles Catalog -->
+            <Border Grid.Column="1" Style="{StaticResource CardBorder}">
+                <Grid RowDefinitions="Auto,Auto,*" RowSpacing="10">
+                    <Grid Grid.Row="0" ColumnDefinitions="*,Auto">
+                        <Label Text="فهرس المقالات العلمية المسجلة" Style="{StaticResource SectionTitle}" />
+                        <Label x:Name="ArticlesCountLabel" Grid.Column="1" Style="{StaticResource MutedText}" VerticalOptions="Center" />
+                    </Grid>
+
+                    <!-- Filter Bar -->
+                    <Grid Grid.Row="1" ColumnDefinitions="*,170,130,Auto" ColumnSpacing="8">
+                        <Border Grid.Column="0" Style="{StaticResource InputWrapper}">
+                            <Entry x:Name="ArticleSearchEntry" Placeholder="بحث بالعنوان أو المجلة أو ISSN..." />
+                        </Border>
+                        <Border Grid.Column="1" Style="{StaticResource InputWrapper}">
+                            <Picker x:Name="FilterJournalPicker" Title="المجلة" />
+                        </Border>
+                        <Border Grid.Column="2" Style="{StaticResource InputWrapper}">
+                            <Picker x:Name="FilterArticleWorkActivePicker" Title="العمل" />
+                        </Border>
+                        <Button Grid.Column="3" Text="بحث" Style="{StaticResource PrimaryButton}" Clicked="OnSearchArticlesClicked" />
+                    </Grid>
+
+                    <!-- Articles List -->
+                    <CollectionView x:Name="ArticlesCollectionView" Grid.Row="2" SelectionMode="None">
+                        <CollectionView.EmptyView>
+                            <VerticalStackLayout Padding="24" HorizontalOptions="Center" VerticalOptions="Center">
+                                <Label Text="لا توجد مقالات علمية مطابقة للبحث." Style="{StaticResource MutedText}" />
+                            </VerticalStackLayout>
+                        </CollectionView.EmptyView>
+                        <CollectionView.ItemTemplate>
+                            <DataTemplate x:DataType="dtos:ArticleDetailsSnapshotDTO">
+                                <Border Style="{StaticResource ItemCardBorder}" Margin="0,0,0,8">
+                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                                        <VerticalStackLayout Grid.Column="0" Spacing="4">
+                                            <HorizontalStackLayout Spacing="8">
+                                                <Label Text="{Binding ArticleId, StringFormat='#{0}'}" FontFamily="OpenSansSemibold" TextColor="{StaticResource Primary}" />
+                                                <Label Text="{Binding Title}" FontFamily="OpenSansSemibold" FontSize="15" />
+                                            </HorizontalStackLayout>
+
+                                            <HorizontalStackLayout Spacing="10">
+                                                <Border BackgroundColor="{StaticResource PrimarySoft}" Stroke="{StaticResource PrimarySoftBorder}" Padding="8,2" StrokeShape="RoundRectangle 5">
+                                                    <Label Text="{Binding JournalName}" FontSize="11" FontFamily="OpenSansSemibold" TextColor="{StaticResource PrimaryDark}" />
+                                                </Border>
+                                                <Label Text="{Binding Issn, StringFormat='ISSN: {0}', TargetNullValue='ISSN: —'}" Style="{StaticResource MutedText}" VerticalOptions="Center" />
+                                                <Label Text="{Binding WorkId, StringFormat='العمل: #{0}'}" Style="{StaticResource MutedText}" VerticalOptions="Center" />
+                                            </HorizontalStackLayout>
+
+                                            <HorizontalStackLayout Spacing="14">
+                                                <Label Text="{Binding Volume, StringFormat='المجلد: {0}', TargetNullValue='المجلد: —'}" Style="{StaticResource MutedText}" />
+                                                <Label Text="{Binding Issue, StringFormat='العدد: {0}', TargetNullValue='العدد: —'}" Style="{StaticResource MutedText}" />
+                                                <Label Text="{Binding PagesRange, StringFormat='الصفحات: {0}', TargetNullValue='الصفحات: —'}" Style="{StaticResource MutedText}" />
+                                                <Label Text="{Binding IsWorkActive, StringFormat='العمل نشط: {0}'}" Style="{StaticResource MutedText}" />
+                                            </HorizontalStackLayout>
+                                        </VerticalStackLayout>
+
+                                        <HorizontalStackLayout Grid.Column="1" Spacing="6" VerticalOptions="Center">
+                                            <Button Text="تعديل" Style="{StaticResource CompactButton}" CommandParameter="{Binding .}" Clicked="OnEditArticleClicked" />
+                                            <Button Text="حذف" Style="{StaticResource CompactDangerButton}" CommandParameter="{Binding .}" Clicked="OnDeleteArticleClicked" />
+                                        </HorizontalStackLayout>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </CollectionView.ItemTemplate>
+                    </CollectionView>
+                </Grid>
+            </Border>
+
+        </Grid>
+
+        <!-- =============================================================== -->
+        <!-- TAB 2: Academic Journals Management (IJournalService)           -->
+        <!-- =============================================================== -->
+        <Grid x:Name="JournalsSection" Grid.Row="3" ColumnDefinitions="420,*" ColumnSpacing="20" IsVisible="False">
+
+            <!-- Left: Create / Edit Journal -->
+            <ScrollView Grid.Column="0">
+                <Border Style="{StaticResource CardBorder}" VerticalOptions="Start">
+                    <VerticalStackLayout Spacing="10">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <Label x:Name="JournalFormTitleLabel" Text="إضافة مجلة علمية جديدة" Style="{StaticResource SectionTitle}" VerticalOptions="Center" />
+                            <Border
+                                x:Name="JournalEditBadge"
+                                Grid.Column="1"
+                                IsVisible="False"
+                                BackgroundColor="{StaticResource PrimarySoft}"
+                                Stroke="{StaticResource PrimarySoftBorder}"
+                                Padding="8,4"
+                                StrokeShape="RoundRectangle 6">
+                                <Label x:Name="JournalEditIdLabel" FontSize="12" TextColor="{StaticResource PrimaryDark}" FontFamily="OpenSansSemibold" />
+                            </Border>
+                        </Grid>
+
+                        <Label Text="اسم المجلة العلمية (JournalName) *" Style="{StaticResource FieldLabel}" />
+                        <Border Style="{StaticResource InputWrapper}">
+                            <Entry x:Name="JournalNameEntry" Placeholder="مثال: مجلة علوم الحاسب والذكاء الاصطناعي" />
+                        </Border>
+
+                        <Label Text="الرقم الدولي للدوريات (ISSN — اختياري)" Style="{StaticResource FieldLabel}" />
+                        <Border Style="{StaticResource InputWrapper}">
+                            <Entry x:Name="JournalIssnEntry" Placeholder="مثال: 2049-3630" />
+                        </Border>
+
+                        <HorizontalStackLayout Spacing="8" Margin="0,10,0,0">
+                            <Button x:Name="SaveJournalButton" Text="إنشاء المجلة" Style="{StaticResource PrimaryButton}" Clicked="OnSaveJournalClicked" />
+                            <Button Text="بيانات تجريبية" Style="{StaticResource SecondaryButton}" Clicked="OnFillSampleJournalClicked" />
+                            <Button Text="جديد" Style="{StaticResource SecondaryButton}" Clicked="OnResetJournalFormClicked" />
+                        </HorizontalStackLayout>
+                    </VerticalStackLayout>
+                </Border>
+            </ScrollView>
+
+            <!-- Right: Journals List & Journal Articles Preview -->
+            <Border Grid.Column="1" Style="{StaticResource CardBorder}">
+                <Grid RowDefinitions="Auto,Auto,Auto,*" RowSpacing="10">
+                    <Grid Grid.Row="0" ColumnDefinitions="*,Auto">
+                        <Label Text="سجل المجلات والدوريات العلمية" Style="{StaticResource SectionTitle}" />
+                        <Label x:Name="JournalsCountLabel" Grid.Column="1" Style="{StaticResource MutedText}" VerticalOptions="Center" />
+                    </Grid>
+
+                    <Grid Grid.Row="1" ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                        <Border Grid.Column="0" Style="{StaticResource InputWrapper}">
+                            <Entry x:Name="JournalSearchEntry" Placeholder="ابحث باسم المجلة أو ISSN..." />
+                        </Border>
+                        <Button Grid.Column="1" Text="بحث" Style="{StaticResource PrimaryButton}" Clicked="OnSearchJournalsClicked" />
+                    </Grid>
+
+                    <Border
+                        x:Name="JournalArticlesPreviewBox"
+                        Grid.Row="2"
+                        IsVisible="False"
+                        BackgroundColor="{StaticResource PrimarySoft}"
+                        Stroke="{StaticResource PrimarySoftBorder}"
+                        Padding="12,8"
+                        StrokeShape="RoundRectangle 8">
+                        <VerticalStackLayout Spacing="3">
+                            <Label x:Name="JournalArticlesHeaderLabel" FontSize="12" FontFamily="OpenSansSemibold" TextColor="{StaticResource PrimaryDark}" />
+                            <Label x:Name="JournalArticlesBodyLabel" FontSize="13" TextColor="{StaticResource TextPrimary}" LineBreakMode="WordWrap" />
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <CollectionView x:Name="JournalsCollectionView" Grid.Row="3" SelectionMode="None">
+                        <CollectionView.EmptyView>
+                            <VerticalStackLayout Padding="24" HorizontalOptions="Center" VerticalOptions="Center">
+                                <Label Text="لا توجد مجلات علمية مسجلة بعد." Style="{StaticResource MutedText}" />
+                            </VerticalStackLayout>
+                        </CollectionView.EmptyView>
+                        <CollectionView.ItemTemplate>
+                            <DataTemplate x:DataType="dtos:JournalDTO">
+                                <Border Style="{StaticResource ItemCardBorder}" Margin="0,0,0,8">
+                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                                        <VerticalStackLayout Grid.Column="0" Spacing="3">
+                                            <HorizontalStackLayout Spacing="8">
+                                                <Label Text="{Binding JournalId, StringFormat='#{0}'}" FontFamily="OpenSansSemibold" TextColor="{StaticResource Primary}" />
+                                                <Label Text="{Binding JournalName}" FontFamily="OpenSansSemibold" FontSize="15" />
+                                            </HorizontalStackLayout>
+                                            <Label Text="{Binding Issn, StringFormat='ISSN: {0}', TargetNullValue='ISSN: —'}" Style="{StaticResource MutedText}" />
+                                        </VerticalStackLayout>
+
+                                        <HorizontalStackLayout Grid.Column="1" Spacing="6" VerticalOptions="Center">
+                                            <Button Text="مقالاتها" Style="{StaticResource CompactButton}" CommandParameter="{Binding .}" Clicked="OnShowJournalArticlesClicked" />
+                                            <Button Text="تعديل" Style="{StaticResource CompactButton}" CommandParameter="{Binding .}" Clicked="OnEditJournalClicked" />
+                                            <Button Text="حذف" Style="{StaticResource CompactDangerButton}" CommandParameter="{Binding .}" Clicked="OnDeleteJournalClicked" />
+                                        </HorizontalStackLayout>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </CollectionView.ItemTemplate>
+                    </CollectionView>
+                </Grid>
+            </Border>
+
+        </Grid>
+
+    </Grid>
+</ContentPage>

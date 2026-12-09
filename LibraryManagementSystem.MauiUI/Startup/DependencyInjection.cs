@@ -7,7 +7,10 @@ using LibraryManagementSystem.DataAccess.Repositories;
 using LibraryManagementSystem.MauiUI.Views;
 using LibraryManagementSystem.MauiUI.Views.Cataloging;
 using LibraryManagementSystem.MauiUI.Views.ElectronicBooks;
+using LibraryManagementSystem.MauiUI.Views.Inventory;
+using LibraryManagementSystem.MauiUI.Views.Journals;
 using LibraryManagementSystem.MauiUI.Views.Membership;
+using LibraryManagementSystem.MauiUI.Views.PrintedBooks;
 using Microsoft.Extensions.Configuration;
 
 namespace LibraryManagementSystem.MauiUI.Startup;
@@ -36,6 +39,11 @@ public static class DependencyInjection
         services.AddTransient<IAuthorRepository>(_ => new AuthorRepository(connectionString));
         services.AddTransient<IWorkAuthorRepository>(_ => new WorkAuthorRepository(connectionString));
         services.AddTransient<IBookElecRepository>(_ => new BookElecRepository(connectionString));
+        services.AddTransient<IJournalRepository>(_ => new JournalRepository(connectionString));
+        services.AddTransient<IArticleRepository>(_ => new ArticleRepository(connectionString));
+        services.AddTransient<IPublisherRepository>(_ => new PublisherRepository(connectionString));
+        services.AddTransient<IBookPrintRepository>(_ => new BookPrintRepository(connectionString));
+        services.AddTransient<IPhysicalItemRepository>(_ => new PhysicalItemRepository(connectionString));
 
         // 2. Business Layer (Services)
         services.AddTransient<IMemberTypeService, MemberTypeService>();
@@ -44,24 +52,39 @@ public static class DependencyInjection
         services.AddTransient<IAuthorService, AuthorService>();
         services.AddTransient<IWorkAuthorService, WorkAuthorService>();
         services.AddTransient<IBookElecService, BookElecService>();
+        services.AddTransient<IJournalService, JournalService>();
+        services.AddTransient<IArticleService, ArticleService>();
+        services.AddTransient<IPublisherService, PublisherService>();
+        services.AddTransient<IBookPrintService, BookPrintService>();
+        services.AddTransient<IPhysicalItemService, PhysicalItemService>();
 
         // 3. Presentation Layer (Shell & Module Pages)
         services.AddSingleton<AppShell>();
         services.AddTransient<DashboardPage>();
 
-        // Membership Module
+        // Membership Module (Policies, OP-01, OP-02)
         services.AddTransient<MemberTypesPage>();
         services.AddTransient<MemberRegistrationPage>();
         services.AddTransient<MemberEligibilityPage>();
 
-        // Cataloging Module
+        // Cataloging Module (OP-03, OP-04)
         services.AddTransient<WorksPage>();
         services.AddTransient<AuthorsAndContributorsPage>();
 
-        // ElectronicBooks Module
+        // ElectronicBooks Module (OP-05)
         services.AddTransient<ElectronicBooksPage>();
 
-        // Future Modules (PrintedBooks, Loans, Reservations, Fines) register here following the exact same pattern.
+        // Journals & Articles Module (OP-06)
+        services.AddTransient<JournalsAndArticlesPage>();
+
+        // PrintedBooks & Publishers Module (OP-07)
+        services.AddTransient<PrintedBooksPage>();
+
+        // Inventory & Barcode Replacement Module (OP-08, OP-09)
+        services.AddTransient<PhysicalItemsPage>();
+        services.AddTransient<BarcodeReplacementPage>();
+
+        // Future Modules (Loans, Reservations, Fines) register here following the exact same pattern.
 
         return services;
     }
